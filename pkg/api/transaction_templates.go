@@ -216,6 +216,8 @@ func (a *TransactionTemplatesApi) TemplateCreateHandler(c *core.WebContext) (any
 
 	log.Infof(c, "[transaction_templates.TemplateCreateHandler] user \"uid:%d\" has created a new template \"id:%d\" successfully", uid, template.TemplateId)
 
+	a.createPastScheduledTransactions(c, template)
+
 	a.SetSubmissionRemarkIfEnable(duplicatechecker.DUPLICATE_CHECKER_TYPE_NEW_TEMPLATE, uid, templateCreateReq.ClientSessionId, utils.Int64ToString(template.TemplateId))
 	templateResp := template.ToTransactionTemplateInfoResponse(serverUtcOffset)
 
@@ -415,6 +417,15 @@ func (a *TransactionTemplatesApi) TemplateModifyHandler(c *core.WebContext) (any
 
 	log.Infof(c, "[transaction_templates.TemplateModifyHandler] user \"uid:%d\" has updated template \"id:%d\" successfully", uid, templateModifyReq.Id)
 
+	// a start date moved earlier makes past dates due, so their transactions are created like for a new scheduled transaction
+	if sourceUid == uid && template.TemplateType == models.TRANSACTION_TEMPLATE_TYPE_SCHEDULE && newTemplate.ScheduledStartTime != nil &&
+		(template.ScheduledStartTime == nil || *newTemplate.ScheduledStartTime < *template.ScheduledStartTime) {
+		scheduledTemplate := *newTemplate
+		scheduledTemplate.TemplateType = template.TemplateType
+		scheduledTemplate.CreatedUnixTime = template.CreatedUnixTime
+		a.createPastScheduledTransactions(c, &scheduledTemplate)
+	}
+
 	serverUtcOffset := utils.GetServerTimezoneOffsetMinutes()
 	newTemplate.TemplateType = template.TemplateType
 	newTemplate.DisplayOrder = template.DisplayOrder
@@ -610,6 +621,21 @@ func (a *TransactionTemplatesApi) createNewTemplateModel(c *core.WebContext, uid
 	}
 
 	return template, nil
+}
+
+// createPastScheduledTransactions creates the transactions which a scheduled transaction template saved with a start date in the past would have created until now
+func (a *TransactionTemplatesApi) createPastScheduledTransactions(c *core.WebContext, template *models.TransactionTemplate) {
+	if template.TemplateType != models.TRANSACTION_TEMPLATE_TYPE_SCHEDULE {
+		return
+	}
+
+	transactions, err := services.Transactions.CreatePastScheduledTransactions(c, template, time.Now().Unix(), c.GetCurrentUid())
+
+	if err != nil {
+		log.Warnf(c, "[transaction_templates.createPastScheduledTransactions] created %d past transactions of template \"id:%d\" for user \"uid:%d\", then failed, because %s", len(transactions), template.TemplateId, template.Uid, err.Error())
+	} else if len(transactions) > 0 {
+		log.Infof(c, "[transaction_templates.createPastScheduledTransactions] created %d past transactions of template \"id:%d\" for user \"uid:%d\"", len(transactions), template.TemplateId, template.Uid)
+	}
 }
 
 // parseScheduledSkipTime returns the first time of the given local date, the scheduled job does not create a transaction on that date

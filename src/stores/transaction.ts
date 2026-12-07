@@ -1943,6 +1943,7 @@ export const useTransactionsStore = defineStore('transactions', () => {
         getCurrentMonthTransactionDailyTotalAmounts,
         setTransactionSuitableDestinationAmount,
         updateTransactionListInvalidState,
+        updateStoreInvalidState,
         updateTransactionReconciliationStatementInvalidState,
         resetTransactions,
         clearTransactions,
