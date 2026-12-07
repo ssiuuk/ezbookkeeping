@@ -413,6 +413,21 @@ func (a *TransactionTemplatesApi) TemplateModifyHandler(c *core.WebContext) (any
 		}
 	}
 
+	// a start date moved earlier makes past dates due, so their transactions are created like for a new scheduled transaction.
+	// They are created before the template is saved: if creating them fails, nothing is saved and saving again retries,
+	// and if saving the template fails afterwards, the old start date is kept, so saving again retries too, skipping the dates already created.
+	if sourceUid == uid && template.TemplateType == models.TRANSACTION_TEMPLATE_TYPE_SCHEDULE && newTemplate.ScheduledStartTime != nil &&
+		(template.ScheduledStartTime == nil || *newTemplate.ScheduledStartTime < *template.ScheduledStartTime) {
+		scheduledTemplate := *newTemplate
+		scheduledTemplate.TemplateType = template.TemplateType
+		scheduledTemplate.CreatedUnixTime = template.CreatedUnixTime
+		err = a.createPastScheduledTransactions(c, &scheduledTemplate)
+
+		if err != nil {
+			return nil, errs.Or(err, errs.ErrOperationFailed)
+		}
+	}
+
 	if sourceUid != uid {
 		err = a.templates.MoveTemplateToBook(c, newTemplate, sourceUid, template.TemplateType)
 	} else {
@@ -425,24 +440,6 @@ func (a *TransactionTemplatesApi) TemplateModifyHandler(c *core.WebContext) (any
 	}
 
 	log.Infof(c, "[transaction_templates.TemplateModifyHandler] user \"uid:%d\" has updated template \"id:%d\" successfully", uid, templateModifyReq.Id)
-
-	// a start date moved earlier makes past dates due, so their transactions are created like for a new scheduled transaction
-	if sourceUid == uid && template.TemplateType == models.TRANSACTION_TEMPLATE_TYPE_SCHEDULE && newTemplate.ScheduledStartTime != nil &&
-		(template.ScheduledStartTime == nil || *newTemplate.ScheduledStartTime < *template.ScheduledStartTime) {
-		scheduledTemplate := *newTemplate
-		scheduledTemplate.TemplateType = template.TemplateType
-		scheduledTemplate.CreatedUnixTime = template.CreatedUnixTime
-		err = a.createPastScheduledTransactions(c, &scheduledTemplate)
-
-		if err != nil {
-			// the template is restored, so that saving the earlier start date again creates its past transactions
-			if restoreErr := a.templates.ModifyTemplate(c, template); restoreErr != nil {
-				log.Errorf(c, "[transaction_templates.TemplateModifyHandler] failed to restore template \"id:%d\" for user \"uid:%d\" after failing to create its past transactions, because %s", template.TemplateId, uid, restoreErr.Error())
-			}
-
-			return nil, errs.Or(err, errs.ErrOperationFailed)
-		}
-	}
 
 	serverUtcOffset := utils.GetServerTimezoneOffsetMinutes()
 	newTemplate.TemplateType = template.TemplateType
@@ -654,8 +651,25 @@ func (a *TransactionTemplatesApi) createPastScheduledTransactions(c *core.WebCon
 		return err
 	}
 
-	if len(transactions) > 0 {
-		log.Infof(c, "[transaction_templates.createPastScheduledTransactions] created %d past transactions of template \"id:%d\" for user \"uid:%d\"", len(transactions), template.TemplateId, template.Uid)
+	if len(transactions) < 1 {
+		return nil
+	}
+
+	log.Infof(c, "[transaction_templates.createPastScheduledTransactions] created %d past transactions of template \"id:%d\" for user \"uid:%d\"", len(transactions), template.TemplateId, template.Uid)
+
+	// like the scheduled job, the budget alerts are checked for the budget period (calendar month) of now in the timezone of the transactions,
+	// so past expenses which fall in the current month count towards its alerts, and those of earlier months never send alerts for those months
+	expenseCategoryIds := make([]int64, 0, len(transactions))
+
+	for _, transaction := range transactions {
+		if transaction.Type == models.TRANSACTION_DB_TYPE_EXPENSE {
+			expenseCategoryIds = append(expenseCategoryIds, transaction.CategoryId)
+		}
+	}
+
+	if len(expenseCategoryIds) > 0 {
+		timezone := time.FixedZone("Transaction Timezone", int(transactions[len(transactions)-1].TimezoneUtcOffset)*60)
+		services.BudgetAlerts.CheckBudgetAlertsInBackground(c, template.Uid, utils.ToUniqueInt64Slice(expenseCategoryIds), timezone)
 	}
 
 	return nil

@@ -407,3 +407,72 @@ func TestTemplateCreateHandler_FailedPastEntriesRemoveTheNewTemplate(t *testing.
 	assert.Nil(t, err)
 	assert.Equal(t, 0, len(templates))
 }
+
+func TestTemplateModifyHandler_SavingAgainAfterPastEntriesWereCreatedButTheTemplateWasNotSavedCreatesNoDuplicates(t *testing.T) {
+	env := setupSharedBookWithMemberAccount(t)
+	location, _ := time.LoadLocation("Europe/London")
+	templateId := createPastScheduledTestTemplate(t, env, monthlyPastScheduledTestRequest(env, firstOfMonth(1)))
+	assert.Equal(t, 2, len(getPastScheduledTestDates(t, env, location)))
+	template, err := services.TransactionTemplates.GetTemplateByTemplateId(core.NewNullContext(), env.bookId, templateId)
+	assert.Nil(t, err)
+
+	// the past entries of the earlier start date are created first, then saving the template fails, so the old start date is kept
+	earlierTemplate := *template
+	earlierStartTime := firstOfMonthUnixTime(3)
+	earlierTemplate.ScheduledStartTime = &earlierStartTime
+	created, err := services.Transactions.CreatePastScheduledTransactions(core.NewNullContext(), &earlierTemplate, time.Now().Unix(), env.memberUid)
+	assert.Nil(t, err)
+	assert.Equal(t, 2, len(created))
+
+	template, err = services.TransactionTemplates.GetTemplateByTemplateId(core.NewNullContext(), env.bookId, templateId)
+	assert.Nil(t, err)
+	assert.NotEqual(t, earlierStartTime, *template.ScheduledStartTime)
+
+	// saving the same change again still creates the past entries, and skips the dates already created
+	assert.Nil(t, modifyPastScheduledTestTemplate(env, templateId, 0, monthlyPastScheduledTestRequest(env, firstOfMonth(3))))
+	assert.Equal(t, 4, len(getPastScheduledTestDates(t, env, location)))
+
+	template, err = services.TransactionTemplates.GetTemplateByTemplateId(core.NewNullContext(), env.bookId, templateId)
+	assert.Nil(t, err)
+	assert.Equal(t, earlierStartTime, *template.ScheduledStartTime)
+}
+
+func TestTemplateCreateHandler_PastExpensesOfThisMonthCountTowardsBudgetAlerts(t *testing.T) {
+	env := setupSharedBookWithMemberAccount(t)
+	assert.Nil(t, datastore.Container.UserDataStore.SyncStructs(new(models.TransactionCategoryBudget), new(models.BudgetAlert)))
+	settings.Container.GetCurrentConfig().EnableBudgetAlert = true
+	defer func() {
+		settings.Container.GetCurrentConfig().EnableBudgetAlert = false
+	}()
+
+	category, err := Transactions.transactionCategories.GetCategoryByCategoryId(core.NewNullContext(), env.bookId, env.categoryId)
+	assert.Nil(t, err)
+
+	_, err = datastore.Container.UserDataStore.Query(core.NewNullContext(), env.bookId).Insert(&models.TransactionCategoryBudget{
+		Uid:        env.bookId,
+		CategoryId: category.ParentCategoryId,
+		Amount:     35000,
+		Currency:   "USD",
+	})
+	assert.Nil(t, err)
+
+	createPastScheduledTestTemplate(t, env, monthlyPastScheduledTestRequest(env, firstOfMonth(2)))
+
+	// only the entry of this month counts, so 312.00 of the 350.00 budget is spent (the 80% warning), not 912.00
+	var alerts []*models.BudgetAlertInfoResponse
+	assert.Eventually(t, func() bool {
+		alerts = getBudgetAlertTestList(t, env.ownerUid, env.bookId)
+		return len(alerts) > 0
+	}, 5*time.Second, 20*time.Millisecond)
+
+	assert.Len(t, alerts, 1)
+	assert.Equal(t, int32(80), alerts[0].Threshold)
+	assert.Equal(t, int64(31200), alerts[0].Spent)
+}
+
+// firstOfMonthUnixTime returns the unix time of the first day of the month some months before the current month in London
+func firstOfMonthUnixTime(monthsAgo int) int64 {
+	location, _ := time.LoadLocation("Europe/London")
+	now := time.Now().In(location)
+	return time.Date(now.Year(), now.Month()-time.Month(monthsAgo), 1, 0, 0, 0, 0, location).Unix()
+}
