@@ -29,6 +29,7 @@ type OAuth2CallbackTokenContext struct {
 	ExternalAuthType core.UserExternalAuthType `json:"externalAuthType"`
 	ExternalUsername string                    `json:"externalUsername"`
 	ExternalEmail    string                    `json:"externalEmail"`
+	AppChallenge     string                    `json:"appChallenge,omitempty"`
 }
 
 // TokenGenerateAPIRequest represents all parameters of api token generation request
