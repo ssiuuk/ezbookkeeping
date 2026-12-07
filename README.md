@@ -49,6 +49,7 @@ This is a fork of [mayswind/ezbookkeeping](https://github.com/mayswind/ezbookkee
     - Command line: `ezbookkeeping database backup`, `database backup list` and `database restore --file <backup>`, which saves an undo copy first
 - **Android App**
     - A native Android app lives in [ssiuuk/ezbookkeeping-android](https://github.com/ssiuuk/ezbookkeeping-android) and connects to your own server. It can also pick up Google Wallet purchases into a "To review" list. Download the APK from its [releases](https://github.com/ssiuuk/ezbookkeeping-android/releases).
+    - With OAuth 2.0 sign-in turned on (`enable_oauth2_auth`, for example with Pocket ID through `oauth2_provider = oidc`), the mobile apps offer "Sign in with …": they open the provider in the system browser, and the server hands the sign-in back to the app that started it (the provider's redirect URL stays `<root_url>oauth2/callback`)
 
 ### Upgrading
 New features add database tables and columns. The server adds them when it starts, unless `auto_update_database` is set to `false` in the `[database]` section; in that case run this once after upgrading:

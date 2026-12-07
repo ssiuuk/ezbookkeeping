@@ -420,6 +420,17 @@ func (a *AuthorizationsApi) OAuth2CallbackAuthorizeHandler(c *core.WebContext) (
 		return nil, errs.ErrInvalidOAuth2Provider
 	}
 
+	// a sign-in started by a mobile app can only be finished by the app that holds the verifier
+	if tokenContext.AppChallenge != "" && !isOAuth2AppVerifierMatched(tokenContext.AppChallenge, credential.AppVerifier) {
+		log.Warnf(c, "[authorizations.OAuth2CallbackAuthorizeHandler] app verifier does not match for user \"uid:%d\"", c.GetCurrentUid())
+
+		if err := a.tokens.DeleteTokenByClaims(c, c.GetTokenClaims()); err != nil {
+			log.Warnf(c, "[authorizations.OAuth2CallbackAuthorizeHandler] failed to revoke temporary token for user \"uid:%d\", because %s", c.GetCurrentUid(), err.Error())
+		}
+
+		return nil, errs.ErrInvalidOAuth2AppVerifier
+	}
+
 	uid := c.GetCurrentUid()
 	err = a.CheckFailureCount(c, uid)
 

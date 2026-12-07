@@ -1,6 +1,9 @@
 package api
 
 import (
+	"crypto/sha256"
+	"crypto/subtle"
+	"encoding/base64"
 	"encoding/json/v2"
 	"errors"
 	"fmt"
@@ -24,6 +27,12 @@ const oauth2CallbackPageUrlSuccessFormat = "%sdesktop#/oauth2_callback?platform=
 const oauth2CallbackPageUrlNeedVerifyFormat = "%sdesktop#/oauth2_callback?platform=%s&provider=%s&userName=%s&token=%s"
 const oauth2CallbackPageUrlFailedFormat = "%sdesktop#/oauth2_callback?errorCode=%d&errorMessage=%s"
 const oauth2CallbackPageUrlErrorMessageFormat = "%sdesktop#/oauth2_callback?errorMessage=%s"
+
+// The mobile apps sign in through the system browser and get the result back through this address.
+// Another app could register the same scheme, so the token it carries is bound to the app's
+// app_challenge (as in PKCE): only the app that holds the matching verifier can use it.
+const oauth2AppCallbackUrl = "ezbookkeeping://oauth2_callback"
+const oauth2PlatformApp = "app"
 
 // OAuth2AuthenticationApi represents OAuth 2.0 authorization api
 type OAuth2AuthenticationApi struct {
@@ -62,9 +71,13 @@ func (a *OAuth2AuthenticationApi) LoginHandler(c *core.WebContext) (string, *err
 		return a.redirectToFailedCallbackPage(c, errs.NewIncompleteOrIncorrectSubmissionError(err))
 	}
 
-	redirectUrl, err := a.generateExternalAuthUrl(c, oauth2LoginReq.Platform, oauth2LoginReq.ClientSessionId, 0)
+	redirectUrl, err := a.generateExternalAuthUrl(c, oauth2LoginReq.Platform, oauth2LoginReq.ClientSessionId, oauth2LoginReq.AppChallenge, 0)
 
 	if err != nil {
+		if oauth2LoginReq.Platform == oauth2PlatformApp {
+			return a.redirectToAppCallback(oauth2LoginReq.ClientSessionId, errs.Or(err, errs.ErrOperationFailed))
+		}
+
 		return a.redirectToFailedCallbackPage(c, errs.Or(err, errs.ErrOperationFailed))
 	}
 
@@ -96,7 +109,11 @@ func (a *OAuth2AuthenticationApi) LinkHandler(c *core.WebContext) (any, *errs.Er
 		return nil, errs.ErrNotPermittedToPerformThisAction
 	}
 
-	externalAuthUrl, err := a.generateExternalAuthUrl(c, oauth2LinkReq.Platform, oauth2LinkReq.ClientSessionId, uid)
+	if oauth2LinkReq.Platform == oauth2PlatformApp {
+		return nil, errs.ErrInvalidOAuth2LoginRequest
+	}
+
+	externalAuthUrl, err := a.generateExternalAuthUrl(c, oauth2LinkReq.Platform, oauth2LinkReq.ClientSessionId, "", uid)
 
 	if err != nil {
 		return nil, errs.Or(err, errs.ErrOperationFailed)
@@ -119,6 +136,21 @@ func (a *OAuth2AuthenticationApi) CallbackHandler(c *core.WebContext) (string, *
 		return a.redirectToFailedCallbackPage(c, errs.ErrMissingOAuth2State)
 	}
 
+	platform := ""
+	clientSessionId := ""
+
+	stateParts := strings.Split(oauth2CallbackReq.State, "|")
+
+	if len(stateParts) == 3 {
+		platform = stateParts[0]
+		clientSessionId = stateParts[1]
+	}
+
+	if platform == oauth2PlatformApp {
+		// everything after this point reports to the app, which shows the error itself
+		return a.appCallbackHandler(c, &oauth2CallbackReq, clientSessionId)
+	}
+
 	if oauth2CallbackReq.Code == "" {
 		if oauth2CallbackReq.ErrorDescription != "" {
 			log.Errorf(c, "[oauth2_authentications.CallbackHandler] oauth 2.0 provider returned error: %s, description: %s", oauth2CallbackReq.Error, oauth2CallbackReq.ErrorDescription)
@@ -128,15 +160,7 @@ func (a *OAuth2AuthenticationApi) CallbackHandler(c *core.WebContext) (string, *
 		return a.redirectToFailedCallbackPage(c, errs.ErrMissingOAuth2Code)
 	}
 
-	platform := ""
-	clientSessionId := ""
-
-	stateParts := strings.Split(oauth2CallbackReq.State, "|")
-
-	if len(stateParts) == 3 {
-		platform = stateParts[0]
-		clientSessionId = stateParts[1]
-	} else {
+	if len(stateParts) != 3 {
 		return a.redirectToFailedCallbackPage(c, errs.ErrInvalidOAuth2State)
 	}
 
@@ -144,34 +168,91 @@ func (a *OAuth2AuthenticationApi) CallbackHandler(c *core.WebContext) (string, *
 		return a.redirectToFailedCallbackPage(c, errs.ErrInvalidOAuth2LoginRequest)
 	}
 
+	result, callbackErr := a.handleCallback(c, &oauth2CallbackReq, platform, clientSessionId)
+
+	if callbackErr != nil {
+		return a.redirectToFailedCallbackPage(c, callbackErr)
+	}
+
+	if result.needVerify {
+		return a.redirectToVerifyCallbackPage(c, platform, result.externalAuthType, result.userName, result.token)
+	}
+
+	return a.redirectToSuccessCallbackPage(c, platform, result.externalAuthType, result.token)
+}
+
+// appCallbackHandler finishes a sign-in started by a mobile app and hands the result back to it
+func (a *OAuth2AuthenticationApi) appCallbackHandler(c *core.WebContext, oauth2CallbackReq *models.OAuth2CallbackRequest, clientSessionId string) (string, *errs.Error) {
+	if oauth2CallbackReq.Code == "" {
+		if oauth2CallbackReq.ErrorDescription != "" {
+			log.Errorf(c, "[oauth2_authentications.appCallbackHandler] oauth 2.0 provider returned error: %s, description: %s", oauth2CallbackReq.Error, oauth2CallbackReq.ErrorDescription)
+			return a.redirectToAppCallbackWithValues(url.Values{
+				"clientSessionId": {clientSessionId},
+				"errorMessage":    {oauth2CallbackReq.ErrorDescription},
+			}), nil
+		}
+
+		return a.redirectToAppCallback(clientSessionId, errs.ErrMissingOAuth2Code)
+	}
+
+	result, err := a.handleCallback(c, oauth2CallbackReq, oauth2PlatformApp, clientSessionId)
+
+	if err != nil {
+		return a.redirectToAppCallback(clientSessionId, err)
+	}
+
+	values := url.Values{
+		"clientSessionId": {clientSessionId},
+		"provider":        {string(result.externalAuthType)},
+		"token":           {result.token},
+	}
+
+	if result.needVerify {
+		values.Set("userName", result.userName)
+	}
+
+	return a.redirectToAppCallbackWithValues(values), nil
+}
+
+type oauth2CallbackResult struct {
+	externalAuthType core.UserExternalAuthType
+	token            string
+	needVerify       bool
+	userName         string
+}
+
+// handleCallback checks the state, signs the user in with the provider's code and creates the temporary callback token
+func (a *OAuth2AuthenticationApi) handleCallback(c *core.WebContext, oauth2CallbackReq *models.OAuth2CallbackRequest, platform string, clientSessionId string) (*oauth2CallbackResult, *errs.Error) {
+
 	found, remark := a.GetSubmissionRemark(duplicatechecker.DUPLICATE_CHECKER_TYPE_OAUTH2_REDIRECT, 0, clientSessionId)
 
 	if !found {
 		log.Errorf(c, "[oauth2_authentications.CallbackHandler] cannot find oauth 2.0 state in duplicate checker for client session id \"%s\"", clientSessionId)
-		return a.redirectToFailedCallbackPage(c, errs.ErrInvalidOAuth2Callback)
+		return nil, errs.ErrInvalidOAuth2Callback
 	}
 
 	remarkParts := strings.Split(remark, "|")
 
-	if len(remarkParts) != 4 || remarkParts[0] != platform || remarkParts[1] != clientSessionId {
+	if len(remarkParts) != 5 || remarkParts[0] != platform || remarkParts[1] != clientSessionId {
 		log.Errorf(c, "[oauth2_authentications.CallbackHandler] invalid oauth 2.0 state \"%s\" in duplicate checker for client session id \"%s\"", remark, clientSessionId)
-		return a.redirectToFailedCallbackPage(c, errs.ErrInvalidOAuth2State)
+		return nil, errs.ErrInvalidOAuth2State
 	}
 
 	uid, err := utils.StringToInt64(remarkParts[2])
 
 	if err != nil {
 		log.Errorf(c, "[oauth2_authentications.CallbackHandler] invalid uid \"%s\" in oauth 2.0 state \"%s\"", remarkParts[2], remark)
-		return a.redirectToFailedCallbackPage(c, errs.ErrInvalidOAuth2State)
+		return nil, errs.ErrInvalidOAuth2State
 	}
 
 	verifier := remarkParts[3]
-	expectedRemark := fmt.Sprintf("%s|%s|%d|%s", platform, clientSessionId, uid, verifier)
+	appChallenge := remarkParts[4]
+	expectedRemark := fmt.Sprintf("%s|%s|%d|%s|%s", platform, clientSessionId, uid, verifier, appChallenge)
 	expectedState := fmt.Sprintf("%s|%s|%s", platform, clientSessionId, utils.MD5EncodeToString([]byte(expectedRemark)))
 
 	if oauth2CallbackReq.State != expectedState {
 		log.Errorf(c, "[oauth2_authentications.CallbackHandler] mismatched random string in oauth 2.0 state, expected \"%s\", got \"%s\"", expectedState, oauth2CallbackReq.State)
-		return a.redirectToFailedCallbackPage(c, errs.ErrInvalidOAuth2State)
+		return nil, errs.ErrInvalidOAuth2State
 	}
 
 	a.RemoveSubmissionRemark(duplicatechecker.DUPLICATE_CHECKER_TYPE_OAUTH2_REDIRECT, 0, clientSessionId)
@@ -180,35 +261,35 @@ func (a *OAuth2AuthenticationApi) CallbackHandler(c *core.WebContext) (string, *
 
 	if err != nil {
 		log.Errorf(c, "[oauth2_authentications.CallbackHandler] failed to retrieve oauth 2.0 token, because %s", err.Error())
-		return a.redirectToFailedCallbackPage(c, errs.Or(err, errs.ErrCannotRetrieveOAuth2Token))
+		return nil, errs.Or(err, errs.ErrCannotRetrieveOAuth2Token)
 	}
 
 	oauth2UserInfo, err := oauth2.GetOAuth2UserInfo(c, oauth2Token)
 
 	if err != nil {
 		log.Errorf(c, "[oauth2_authentications.CallbackHandler] failed to retrieve oauth 2.0 user info, because %s", err.Error())
-		return a.redirectToFailedCallbackPage(c, errs.Or(err, errs.ErrInvalidOAuth2Token))
+		return nil, errs.Or(err, errs.ErrInvalidOAuth2Token)
 	}
 
 	if oauth2UserInfo == nil {
 		log.Errorf(c, "[oauth2_authentications.CallbackHandler] failed to retrieve oauth 2.0 user info, because user info is nil")
-		return a.redirectToFailedCallbackPage(c, errs.ErrCannotRetrieveUserInfo)
+		return nil, errs.ErrCannotRetrieveUserInfo
 	}
 
 	log.Infof(c, "[oauth2_authentications.CallbackHandler] oauth 2.0 user info, userName: %s, email: %s", oauth2UserInfo.UserName, oauth2UserInfo.Email)
 
 	if oauth2UserInfo.UserName == "" && oauth2UserInfo.Email == "" {
-		return a.redirectToFailedCallbackPage(c, errs.ErrOAuth2UserNameAndEmailEmpty)
+		return nil, errs.ErrOAuth2UserNameAndEmailEmpty
 	}
 
 	if a.CurrentConfig().OAuth2UserIdentifier == settings.OAuth2UserIdentifierEmail && oauth2UserInfo.Email == "" {
 		log.Errorf(c, "[oauth2_authentications.CallbackHandler] invalid oauth 2.0 user info, email is empty")
-		return a.redirectToFailedCallbackPage(c, errs.ErrOAuth2EmailEmpty)
+		return nil, errs.ErrOAuth2EmailEmpty
 	}
 
 	if a.CurrentConfig().OAuth2UserIdentifier == settings.OAuth2UserIdentifierUsername && oauth2UserInfo.UserName == "" {
 		log.Errorf(c, "[oauth2_authentications.CallbackHandler] invalid oauth 2.0 user info, userName is empty")
-		return a.redirectToFailedCallbackPage(c, errs.ErrOAuth2UserNameEmpty)
+		return nil, errs.ErrOAuth2UserNameEmpty
 	}
 
 	userExternalAuthType := oauth2.GetExternalUserAuthType()
@@ -219,17 +300,17 @@ func (a *OAuth2AuthenticationApi) CallbackHandler(c *core.WebContext) (string, *
 	} else if a.CurrentConfig().OAuth2UserIdentifier == settings.OAuth2UserIdentifierUsername {
 		userExternalAuth, err = a.userExternalAuths.GetUserExternalAuthByExternalUserName(c, oauth2UserInfo.UserName, userExternalAuthType)
 	} else {
-		return a.redirectToFailedCallbackPage(c, errs.ErrNotSupported)
+		return nil, errs.ErrNotSupported
 	}
 
 	if err != nil && !errors.Is(err, errs.ErrUserExternalAuthNotFound) {
 		log.Errorf(c, "[oauth2_authentications.CallbackHandler] failed to get user external auth, because %s", err.Error())
-		return a.redirectToFailedCallbackPage(c, errs.Or(err, errs.ErrOperationFailed))
+		return nil, errs.Or(err, errs.ErrOperationFailed)
 	}
 
 	if uid != 0 && userExternalAuth != nil && userExternalAuth.Uid != uid {
 		log.Errorf(c, "[oauth2_authentications.CallbackHandler] oauth 2.0 external auth has been bound to another user \"uid:%d\", current user \"uid:%d\"", userExternalAuth.Uid, uid)
-		return a.redirectToFailedCallbackPage(c, errs.ErrOAuth2UserAlreadyBoundToAnotherUser)
+		return nil, errs.ErrOAuth2UserAlreadyBoundToAnotherUser
 	}
 
 	var user *models.User
@@ -239,7 +320,7 @@ func (a *OAuth2AuthenticationApi) CallbackHandler(c *core.WebContext) (string, *
 
 		if err != nil {
 			log.Errorf(c, "[oauth2_authentications.CallbackHandler] failed to get user by id %d, because %s", userExternalAuth.Uid, err.Error())
-			return a.redirectToFailedCallbackPage(c, errs.Or(err, errs.ErrOperationFailed))
+			return nil, errs.Or(err, errs.ErrOperationFailed)
 		}
 	} else { // errors.Is(err, errs.ErrUserExternalAuthNotFound) // user not bound to external auth, try to bind or register new user
 		if uid != 0 {
@@ -247,7 +328,7 @@ func (a *OAuth2AuthenticationApi) CallbackHandler(c *core.WebContext) (string, *
 
 			if err != nil && !errors.Is(err, errs.ErrUserNotFound) {
 				log.Errorf(c, "[oauth2_authentications.CallbackHandler] failed to get user by id %d, because %s", uid, err.Error())
-				return a.redirectToFailedCallbackPage(c, errs.Or(err, errs.ErrOperationFailed))
+				return nil, errs.Or(err, errs.ErrOperationFailed)
 			}
 		} else {
 			if a.CurrentConfig().OAuth2UserIdentifier == settings.OAuth2UserIdentifierEmail {
@@ -260,17 +341,17 @@ func (a *OAuth2AuthenticationApi) CallbackHandler(c *core.WebContext) (string, *
 
 			if err != nil && !errors.Is(err, errs.ErrUserNotFound) {
 				log.Errorf(c, "[oauth2_authentications.CallbackHandler] failed to get user, because %s", err.Error())
-				return a.redirectToFailedCallbackPage(c, errs.Or(err, errs.ErrOperationFailed))
+				return nil, errs.Or(err, errs.ErrOperationFailed)
 			}
 		}
 
 		if user == nil && a.CurrentConfig().EnableUserRegister && a.CurrentConfig().OAuth2AutoRegister {
 			if oauth2UserInfo.UserName == "" {
-				return a.redirectToFailedCallbackPage(c, errs.ErrOAuth2UserNameEmptyCannotRegister)
+				return nil, errs.ErrOAuth2UserNameEmptyCannotRegister
 			}
 
 			if oauth2UserInfo.Email == "" {
-				return a.redirectToFailedCallbackPage(c, errs.ErrOAuth2EmailEmptyCannotRegister)
+				return nil, errs.ErrOAuth2EmailEmptyCannotRegister
 			}
 
 			userName := strings.TrimSpace(oauth2UserInfo.UserName)
@@ -284,15 +365,15 @@ func (a *OAuth2AuthenticationApi) CallbackHandler(c *core.WebContext) (string, *
 			}
 
 			if !utils.IsValidUsername(userName) {
-				return a.redirectToFailedCallbackPage(c, errs.ErrUserNameIsInvalid)
+				return nil, errs.ErrUserNameIsInvalid
 			}
 
 			if !utils.IsValidEmail(email) {
-				return a.redirectToFailedCallbackPage(c, errs.ErrEmailIsInvalid)
+				return nil, errs.ErrEmailIsInvalid
 			}
 
 			if !utils.IsValidNickName(nickName) {
-				return a.redirectToFailedCallbackPage(c, errs.ErrNickNameIsInvalid)
+				return nil, errs.ErrNickNameIsInvalid
 			}
 
 			if _, exists := locales.AllLanguages[oauth2UserInfo.LanguageCode]; exists {
@@ -316,14 +397,14 @@ func (a *OAuth2AuthenticationApi) CallbackHandler(c *core.WebContext) (string, *
 			}
 
 			if user.FeatureRestriction.Contains(core.USER_FEATURE_RESTRICTION_TYPE_OAUTH2_LOGIN) {
-				return a.redirectToFailedCallbackPage(c, errs.ErrNotPermittedToPerformThisAction)
+				return nil, errs.ErrNotPermittedToPerformThisAction
 			}
 
 			err = a.users.CreateUser(c, user, true)
 
 			if err != nil {
 				log.Errorf(c, "[oauth2_authentications.CallbackHandler] failed to create user \"%s\", because %s", user.Username, err.Error())
-				return a.redirectToFailedCallbackPage(c, errs.Or(err, errs.ErrOperationFailed))
+				return nil, errs.Or(err, errs.ErrOperationFailed)
 			}
 
 			log.Infof(c, "[oauth2_authentications.CallbackHandler] user \"%s\" has registered successfully, uid is %d", user.Username, user.Uid)
@@ -339,17 +420,17 @@ func (a *OAuth2AuthenticationApi) CallbackHandler(c *core.WebContext) (string, *
 
 			if err != nil {
 				log.Errorf(c, "[oauth2_authentications.CallbackHandler] failed to create user external auth for user \"uid:%d\", because %s", user.Uid, err.Error())
-				return a.redirectToFailedCallbackPage(c, errs.Or(err, errs.ErrOperationFailed))
+				return nil, errs.Or(err, errs.ErrOperationFailed)
 			}
 
 			log.Infof(c, "[oauth2_authentications.CallbackHandler] user external auth has been created for user \"uid:%d\"", user.Uid)
 		} else if user == nil {
-			return a.redirectToFailedCallbackPage(c, errs.ErrOAuth2AutoRegistrationNotEnabled)
+			return nil, errs.ErrOAuth2AutoRegistrationNotEnabled
 		}
 	}
 
 	if user.FeatureRestriction.Contains(core.USER_FEATURE_RESTRICTION_TYPE_OAUTH2_LOGIN) {
-		return a.redirectToFailedCallbackPage(c, errs.ErrNotPermittedToPerformThisAction)
+		return nil, errs.ErrNotPermittedToPerformThisAction
 	}
 
 	if userExternalAuth == nil {
@@ -357,44 +438,64 @@ func (a *OAuth2AuthenticationApi) CallbackHandler(c *core.WebContext) (string, *
 			ExternalAuthType: userExternalAuthType,
 			ExternalUsername: oauth2UserInfo.UserName,
 			ExternalEmail:    oauth2UserInfo.Email,
+			AppChallenge:     appChallenge,
 		})
 
 		if err != nil {
 			log.Errorf(c, "[oauth2_authentications.CallbackHandler] failed to marshal oauth 2.0 callback verify token context, because %s", err.Error())
-			return a.redirectToFailedCallbackPage(c, errs.ErrOperationFailed)
+			return nil, errs.ErrOperationFailed
 		}
 
 		token, _, err := a.tokens.CreateOAuth2CallbackRequireVerifyToken(c, user, string(tokenContext))
 
 		if err != nil {
 			log.Errorf(c, "[oauth2_authentications.CallbackHandler] failed to create oauth 2.0 callback verify token, because %s", err.Error())
-			return a.redirectToFailedCallbackPage(c, errs.ErrTokenGenerating)
+			return nil, errs.ErrTokenGenerating
 		}
 
-		return a.redirectToVerifyCallbackPage(c, platform, userExternalAuthType, user.Username, token)
+		return &oauth2CallbackResult{
+			externalAuthType: userExternalAuthType,
+			token:            token,
+			needVerify:       true,
+			userName:         user.Username,
+		}, nil
 	} else {
 		tokenContext, err := json.Marshal(&models.OAuth2CallbackTokenContext{
 			ExternalAuthType: userExternalAuthType,
+			AppChallenge:     appChallenge,
 		})
 
 		if err != nil {
 			log.Errorf(c, "[oauth2_authentications.CallbackHandler] failed to marshal oauth 2.0 callback token context, because %s", err.Error())
-			return a.redirectToFailedCallbackPage(c, errs.ErrOperationFailed)
+			return nil, errs.ErrOperationFailed
 		}
 
 		token, _, err := a.tokens.CreateOAuth2CallbackToken(c, user, string(tokenContext))
 
 		if err != nil {
 			log.Errorf(c, "[oauth2_authentications.CallbackHandler] failed to create oauth 2.0 callback token, because %s", err.Error())
-			return a.redirectToFailedCallbackPage(c, errs.ErrTokenGenerating)
+			return nil, errs.ErrTokenGenerating
 		}
 
-		return a.redirectToSuccessCallbackPage(c, platform, userExternalAuthType, token)
+		return &oauth2CallbackResult{
+			externalAuthType: userExternalAuthType,
+			token:            token,
+		}, nil
 	}
 }
 
-func (a *OAuth2AuthenticationApi) generateExternalAuthUrl(c *core.WebContext, platform string, clientSessionId string, uid int64) (string, error) {
-	if platform != "mobile" && platform != "desktop" {
+func (a *OAuth2AuthenticationApi) generateExternalAuthUrl(c *core.WebContext, platform string, clientSessionId string, appChallenge string, uid int64) (string, error) {
+	if platform == oauth2PlatformApp {
+		if uid != 0 || !isValidOAuth2AppChallenge(appChallenge) {
+			return "", errs.ErrInvalidOAuth2LoginRequest
+		}
+	} else if platform != "mobile" && platform != "desktop" {
+		return "", errs.ErrInvalidOAuth2LoginRequest
+	} else {
+		appChallenge = ""
+	}
+
+	if strings.Contains(clientSessionId, "|") {
 		return "", errs.ErrInvalidOAuth2LoginRequest
 	}
 
@@ -412,7 +513,7 @@ func (a *OAuth2AuthenticationApi) generateExternalAuthUrl(c *core.WebContext, pl
 		return "", errs.ErrSystemError
 	}
 
-	remark = fmt.Sprintf("%s|%s|%d|%s", platform, clientSessionId, uid, verifier)
+	remark = fmt.Sprintf("%s|%s|%d|%s|%s", platform, clientSessionId, uid, verifier, appChallenge)
 	state := fmt.Sprintf("%s|%s|%s", platform, clientSessionId, utils.MD5EncodeToString([]byte(remark)))
 
 	externalAuthUrl, err := oauth2.GetOAuth2AuthUrl(c, state, verifier)
@@ -441,4 +542,43 @@ func (a *OAuth2AuthenticationApi) redirectToFailedCallbackPage(c *core.WebContex
 
 func (a *OAuth2AuthenticationApi) redirectToErrorMessageCallbackPage(c *core.WebContext, message string) (string, *errs.Error) {
 	return fmt.Sprintf(oauth2CallbackPageUrlErrorMessageFormat, a.CurrentConfig().RootUrl, url.QueryEscape(message)), nil
+}
+
+func (a *OAuth2AuthenticationApi) redirectToAppCallback(clientSessionId string, err *errs.Error) (string, *errs.Error) {
+	return a.redirectToAppCallbackWithValues(url.Values{
+		"clientSessionId": {clientSessionId},
+		"errorCode":       {utils.IntToString(int(err.Code()))},
+		"errorMessage":    {utils.GetDisplayErrorMessage(err)},
+	}), nil
+}
+
+func (a *OAuth2AuthenticationApi) redirectToAppCallbackWithValues(values url.Values) string {
+	return oauth2AppCallbackUrl + "?" + values.Encode()
+}
+
+// isValidOAuth2AppChallenge reports whether the challenge is a base64url SHA-256 digest (43 characters), as PKCE's S256
+func isValidOAuth2AppChallenge(challenge string) bool {
+	if len(challenge) != 43 {
+		return false
+	}
+
+	for _, ch := range challenge {
+		if !(ch >= 'A' && ch <= 'Z') && !(ch >= 'a' && ch <= 'z') && !(ch >= '0' && ch <= '9') && ch != '-' && ch != '_' {
+			return false
+		}
+	}
+
+	return true
+}
+
+// isOAuth2AppVerifierMatched reports whether the verifier the app sent hashes to the challenge it sent when signing in
+func isOAuth2AppVerifierMatched(challenge string, verifier string) bool {
+	if verifier == "" {
+		return false
+	}
+
+	digest := sha256.Sum256([]byte(verifier))
+	expected := base64.RawURLEncoding.EncodeToString(digest[:])
+
+	return subtle.ConstantTimeCompare([]byte(expected), []byte(challenge)) == 1
 }

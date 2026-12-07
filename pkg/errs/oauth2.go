@@ -22,4 +22,5 @@ var (
 	ErrOAuth2EmailEmpty                    = NewNormalError(NormalSubcategoryOAuth2, 13, http.StatusBadRequest, "email from oauth2 provider is empty")
 	ErrOAuth2UserNameEmptyCannotRegister   = NewNormalError(NormalSubcategoryOAuth2, 14, http.StatusBadRequest, "user name from oauth2 provider is empty, cannot register new user")
 	ErrOAuth2EmailEmptyCannotRegister      = NewNormalError(NormalSubcategoryOAuth2, 15, http.StatusBadRequest, "email from oauth2 provider is empty, cannot register new user")
+	ErrInvalidOAuth2AppVerifier            = NewNormalError(NormalSubcategoryOAuth2, 900, http.StatusBadRequest, "invalid app verifier for oauth2 callback")
 )
