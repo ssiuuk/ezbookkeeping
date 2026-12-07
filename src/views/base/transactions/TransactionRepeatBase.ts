@@ -98,8 +98,6 @@ export function useTransactionRepeatBase(pageType: TransactionEditPageType, mode
             isEdit: false,
             clientSessionId: generateRandomUUID()
         }).then(() => {
-            // the cached list may belong to another book, so let it reload next time
-            transactionTemplatesStore.updateTransactionTemplateListInvalidState(TemplateType.Schedule.type, true);
             return true;
         }).catch(error => {
             logger.error('failed to set up repeat for the new transaction', error);

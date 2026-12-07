@@ -11,6 +11,7 @@
         "Spanish": "Испанский",
         "French": "Французский",
         "Hindi": "Хинди",
+        "Indonesian": "Индонезийский",
         "Italian": "Итальянский",
         "Japanese": "Японский",
         "Kannada": "Каннада",
@@ -150,6 +151,7 @@
             "everyMultiDaysOfMonth": "Каждое {days} число месяца",
             "everyMultiDaysOfYear": "Every {days} of year",
             "everyNDays": "Every {n} days",
+            "nextPostingTime": "Next posting: {time}",
             "youHaveAccounts": "У вас добавлено {count} счетов",
             "addNewTag": "Добавить новый тег \"{tag}\"",
             "clickToSelectedFile": "Нажмите, чтобы выбрать файл для импорта ({extensions})",
@@ -1608,6 +1610,9 @@
         "accountListPage": {
             "outstandingBalance": "Outstanding",
             "availableBalance": "Available"
+        },
+        "scheduledTransactionListPage": {
+            "disabled": "Disabled"
         }
     },
     "OK": "ОК",
@@ -1852,6 +1857,7 @@
     "Change Language": "Изменить язык",
     "Date is too early": "Дата слишком ранняя",
     "User Canceled": "Отменено пользователем",
+    "Unable to load language resources. Please try again.": "Unable to load language resources. Please try again.",
     "Welcome to ezBookkeeping": "Добро пожаловать в ezBookkeeping",
     "Please log in with your ezBookkeeping account": "Пожалуйста, войдите в свою учетную запись ezBookkeeping",
     "Unlock Application": "Разблокировать приложение",
@@ -2626,6 +2632,7 @@
     "Unable to retrieve transaction": "Не удалось получить транзакцию",
     "Unable to add transaction": "Не удалось добавить транзакцию",
     "Unable to save transaction": "Не удалось сохранить транзакцию",
+    "Unable to add transactions": "Unable to add transactions",
     "You have added a new transaction": "Вы добавили новую транзакцию",
     "You have saved this transaction": "Вы сохранили эту транзакцию",
     "Do you want to save this transaction draft?": "Хотите сохранить этот черновик транзакции?",
@@ -2880,6 +2887,7 @@
     "Please enter your current password when modifying your password": "Пожалуйста, введите текущий пароль при изменении пароля",
     "Nothing has been modified": "Ничего не было изменено",
     "Your profile has been successfully updated": "Ваш профиль успешно обновлен",
+    "Your profile has been successfully updated, but the language resources could not be loaded.": "Your profile has been successfully updated, but the language resources could not be loaded.",
     "Unable to update user profile": "Не удалось обновить профиль пользователя",
     "Your editable transaction range has been set to All": "Ваш диапазон редактируемых транзакций установлен на «Все»",
     "Unable to update editable transaction range": "Не удалось обновить диапазон редактируемых транзакций",
@@ -3027,6 +3035,13 @@
     "Hide Hidden Transaction Tags": "Скрыть скрытые теги транзакций",
     "Transaction Templates": "Шаблоны транзакций",
     "Scheduled Transactions": "Запланированные транзакции",
+    "List View": "List View",
+    "Calendar View": "Calendar View",
+    "Active": "Active",
+    "Expired": "Expired",
+    "Show Hidden Scheduled Transactions": "Show Hidden Scheduled Transactions",
+    "Hide Hidden Scheduled Transactions": "Hide Hidden Scheduled Transactions",
+    "Unable to retrieve scheduled transaction calendar": "Unable to retrieve scheduled transaction calendar",
     "Template Name": "Название шаблона",
     "No available template": "Нет доступных шаблонов",
     "Once you add templates, you can long-press the Add button on the home page to quickly add a new transaction": "После добавления шаблонов вы можете долго нажимать кнопку «Добавить» на главной странице, чтобы быстро добавить новую транзакцию",

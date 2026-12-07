@@ -939,7 +939,7 @@ export const useAccountsStore = defineStore('accounts', () => {
                 const accounts = Account.sortAccounts(Account.ofMulti(data.result.filter(account => !account.sharingRevoked)), settingsStore.accountCategoryDisplayOrders);
                 const revokedSharedAccounts = Account.ofMulti(data.result.filter(account => !!account.sharingRevoked));
 
-                if (force && data.result && isEquals(allAccounts.value, accounts) && isEquals(allRevokedSharedAccounts.value, revokedSharedAccounts)) {
+                if (force && data.result && Account.equalsMulti(allAccounts.value, accounts) && isEquals(allRevokedSharedAccounts.value, revokedSharedAccounts)) {
                     loadingPromise = null;
                     reject({ message: 'Account list is up to date', isUpToDate: true });
                     return;

@@ -572,14 +572,12 @@
 
     <category-edit-dialog ref="categoryEditDialog" />
     <confirm-dialog ref="confirmDialog"/>
-    <snack-bar ref="snackbar" />
     <input ref="pictureInput" type="file" style="display: none" :accept="SUPPORTED_IMAGE_EXTENSIONS" @change="onUploadPicture($event)" />
 </template>
 
 <script setup lang="ts">
 import MapView from '@/components/common/MapView.vue';
 import ConfirmDialog from '@/components/desktop/ConfirmDialog.vue';
-import SnackBar from '@/components/desktop/SnackBar.vue';
 import CategoryEditDialog from '@/views/desktop/categories/list/dialogs/EditDialog.vue';
 
 import { ref, computed, useTemplateRef, watch, nextTick } from 'vue';
@@ -606,6 +604,7 @@ import { useEntryBookSelectionBase } from '@/views/base/books/EntryBookSelection
 import { useScheduledChangeBase, SCHEDULED_CHANGE_CONFIRM_MESSAGE, SCHEDULED_MOVE_CONFIRM_MESSAGE, SCHEDULED_CHANGE_NOT_APPLIED_MESSAGE } from '@/views/base/transactions/ScheduledChangeBase.ts';
 import { useTransactionsStore } from '@/stores/transaction.ts';
 import { useTransactionTemplatesStore } from '@/stores/transactionTemplate.ts';
+import { useDesktopPageStore } from '@/stores/desktopPage.ts';
 
 import type { Coordinate } from '@/core/coordinate.ts';
 import { CategoryType } from '@/core/category.ts';
@@ -680,7 +679,6 @@ interface TransactionEditResponse {
 
 type MapViewType = InstanceType<typeof MapView>;
 type ConfirmDialogType = InstanceType<typeof ConfirmDialog>;
-type SnackBarType = InstanceType<typeof SnackBar>;
 type CategoryEditDialogType = InstanceType<typeof CategoryEditDialog>;
 
 const props = defineProps<{
@@ -787,10 +785,10 @@ const {
 const { hasScheduledFieldChanges, applyToScheduleAndLaterTransactions } = useScheduledChangeBase();
 const transactionsStore = useTransactionsStore();
 const transactionTemplatesStore = useTransactionTemplatesStore();
+const desktopPageStore = useDesktopPageStore();
 
 const map = useTemplateRef<MapViewType>('map');
 const confirmDialog = useTemplateRef<ConfirmDialogType>('confirmDialog');
-const snackbar = useTemplateRef<SnackBarType>('snackbar');
 const categoryEditDialog = useTemplateRef<CategoryEditDialogType>('categoryEditDialog');
 
 const transactionCreatorName = computed<string>(() => booksStore.currentBookMembers.length > 1 ? booksStore.getMemberDisplayName(transaction.value.createdByUid) : '');
@@ -1092,7 +1090,7 @@ function onEntryBookChanged(bookId: string): void {
         loading.value = false;
 
         if (!error.processed) {
-            snackbar.value?.showError(error);
+            desktopPageStore.addErrorToast(error);
         }
     });
 }
@@ -1101,7 +1099,7 @@ function save(afterAction: AfterSaveAction): void {
     const problemMessage = inputEmptyProblemMessage.value;
 
     if (problemMessage) {
-        snackbar.value?.showMessage(problemMessage);
+        desktopPageStore.addToast(problemMessage);
         return;
     }
 
@@ -1141,8 +1139,8 @@ function save(afterAction: AfterSaveAction): void {
                     return;
                 }
 
+                // the scheduled transaction stays in the source book, and scheduled transaction lists are not cached
                 if (sourceBookId) {
-                    transactionTemplatesStore.updateTransactionTemplateListInvalidState(TemplateType.Schedule.type, true);
                     return;
                 }
 
@@ -1163,7 +1161,7 @@ function save(afterAction: AfterSaveAction): void {
                 }
 
                 if (mode.value === TransactionEditPageMode.Add && (afterAction === AfterSaveAction.StayWithNewTransaction || afterAction === AfterSaveAction.StayWithCurrentTransaction)) {
-                    snackbar.value?.showMessage(addedMessage);
+                    desktopPageStore.addToast(addedMessage);
                     updateTransactionModelByAfterSaveAction(afterAction, initOptions.value);
                     resetRepeat();
                     clientSessionId.value = generateRandomUUID();
@@ -1194,17 +1192,17 @@ function save(afterAction: AfterSaveAction): void {
                         }).then(() => {
                             submitting.value = false;
 
-                            snackbar.value?.showMessage('Your editable transaction range has been set to All');
+                            desktopPageStore.addToast('Your editable transaction range has been set to All');
                         }).catch(error => {
                             submitting.value = false;
 
                             if (!error.processed) {
-                                snackbar.value?.showError(error);
+                                desktopPageStore.addErrorToast(error);
                             }
                         });
                     });
                 } else if (!error.processed) {
-                    snackbar.value?.showError(error);
+                    desktopPageStore.addErrorToast(error);
                 }
             });
         };
@@ -1264,7 +1262,7 @@ function save(afterAction: AfterSaveAction): void {
             submitting.value = false;
 
             if (!error.processed) {
-                snackbar.value?.showError(error);
+                desktopPageStore.addErrorToast(error);
             }
         });
     }
@@ -1288,7 +1286,7 @@ function recognizeText(text: string): void {
         recognizing.value = false;
 
         if (!error.processed) {
-            snackbar.value?.showError(error);
+            desktopPageStore.addErrorToast(error);
         }
     });
 }
@@ -1370,7 +1368,7 @@ function remove(): void {
             submitting.value = false;
 
             if (!error.processed) {
-                snackbar.value?.showError(error);
+                desktopPageStore.addErrorToast(error);
             }
         });
     });
@@ -1422,7 +1420,7 @@ function updateGeoLocation(forceUpdate: boolean): void {
         logger.warn('this browser does not support geo location');
 
         if (forceUpdate) {
-            snackbar.value?.showMessage('Unable to retrieve current position');
+            desktopPageStore.addToast('Unable to retrieve current position');
         }
         return;
     }
@@ -1433,7 +1431,7 @@ function updateGeoLocation(forceUpdate: boolean): void {
             geoLocationStatus.value = GeoLocationStatus.Error;
 
             if (forceUpdate) {
-                snackbar.value?.showMessage('Unable to retrieve current position');
+                desktopPageStore.addToast('Unable to retrieve current position');
             }
 
             return;
@@ -1447,7 +1445,7 @@ function updateGeoLocation(forceUpdate: boolean): void {
         geoLocationStatus.value = GeoLocationStatus.Error;
 
         if (forceUpdate) {
-            snackbar.value?.showMessage('Unable to retrieve current position');
+            desktopPageStore.addToast('Unable to retrieve current position');
         }
     });
 
@@ -1501,7 +1499,7 @@ function uploadPicture(file: File, isRecognizedPicture?: boolean): void {
         submitting.value = false;
 
         if (!error.processed) {
-            snackbar.value?.showError(error);
+            desktopPageStore.addErrorToast(error);
         }
     });
 }
@@ -1527,7 +1525,7 @@ function viewOrRemovePicture(pictureInfo: TransactionPictureInfoBasicResponse): 
             if (error.error && error.error.errorCode === KnownErrorCode.TransactionPictureNotFound) {
                 transaction.value.removePicture(pictureInfo);
             } else if (!error.processed) {
-                snackbar.value?.showError(error);
+                desktopPageStore.addErrorToast(error);
             }
 
             removingPictureId.value = '';
@@ -1551,7 +1549,7 @@ function addSecondaryCategory(categoryType: CategoryType, event: TwoLevelItemAdd
     const parentId = getParentCategoryIdForNewSubCategory(allCategories.value, categoryType, preferredPrimaryCategory?.id, selectedCategoryId);
 
     if (!parentId) {
-        snackbar.value?.showMessage('No available primary category');
+        desktopPageStore.addToast('No available primary category');
         return;
     }
 
@@ -1569,10 +1567,10 @@ function addSecondaryCategory(categoryType: CategoryType, event: TwoLevelItemAdd
             transaction.value.transferCategoryId = result.category.id;
         }
 
-        snackbar.value?.showMessage(result.message);
+        desktopPageStore.addToast(result.message);
     }).catch(error => {
         if (error) {
-            snackbar.value?.showError(error);
+            desktopPageStore.addErrorToast(error);
         }
     });
 }
@@ -1599,7 +1597,7 @@ function onUploadPicture(event: Event): void {
 }
 
 function onShowDateTimeError(error: string): void {
-    snackbar.value?.showError(error);
+    desktopPageStore.addErrorToast(error);
 }
 
 watch(showState, (newValue) => {

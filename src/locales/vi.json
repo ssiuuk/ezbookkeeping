@@ -11,6 +11,7 @@
         "Spanish": "Tiếng Tây Ban Nha",
         "French": "Tiếng Pháp",
         "Hindi": "Tiếng Hindi",
+        "Indonesian": "Tiếng Indonesia",
         "Italian": "Tiếng Ý",
         "Japanese": "Tiếng Nhật",
         "Kannada": "Tiếng Kannada",
@@ -150,6 +151,7 @@
             "everyMultiDaysOfMonth": "Mỗi ngày {days} trong tháng",
             "everyMultiDaysOfYear": "Every {days} of year",
             "everyNDays": "Every {n} days",
+            "nextPostingTime": "Next posting: {time}",
             "youHaveAccounts": "Bạn đã ghi nhận {count} tài khoản",
             "addNewTag": "Add new tag \"{tag}\"",
             "clickToSelectedFile": "Nhấp để chọn tệp nhập khẩu ({extensions})",
@@ -1608,6 +1610,9 @@
         "accountListPage": {
             "outstandingBalance": "Outstanding",
             "availableBalance": "Available"
+        },
+        "scheduledTransactionListPage": {
+            "disabled": "Disabled"
         }
     },
     "OK": "OK",
@@ -1852,6 +1857,7 @@
     "Change Language": "Thay đổi ngôn ngữ",
     "Date is too early": "Ngày quá sớm",
     "User Canceled": "User Canceled",
+    "Unable to load language resources. Please try again.": "Unable to load language resources. Please try again.",
     "Welcome to ezBookkeeping": "Chào mừng đến với ezBookkeeping",
     "Please log in with your ezBookkeeping account": "Vui lòng đăng nhập bằng tài khoản ezBookkeeping của bạn",
     "Unlock Application": "Mở khóa ứng dụng",
@@ -2626,6 +2632,7 @@
     "Unable to retrieve transaction": "Không thể lấy giao dịch",
     "Unable to add transaction": "Không thể thêm giao dịch",
     "Unable to save transaction": "Không thể lưu giao dịch",
+    "Unable to add transactions": "Unable to add transactions",
     "You have added a new transaction": "Bạn đã thêm một giao dịch mới",
     "You have saved this transaction": "Bạn đã lưu giao dịch này",
     "Do you want to save this transaction draft?": "Bạn có muốn lưu bản nháp giao dịch này không?",
@@ -2880,6 +2887,7 @@
     "Please enter your current password when modifying your password": "Vui lòng nhập mật khẩu hiện tại của bạn khi sửa đổi mật khẩu",
     "Nothing has been modified": "Không có gì được sửa đổi",
     "Your profile has been successfully updated": "Hồ sơ của bạn đã được cập nhật thành công",
+    "Your profile has been successfully updated, but the language resources could not be loaded.": "Your profile has been successfully updated, but the language resources could not be loaded.",
     "Unable to update user profile": "Không thể cập nhật hồ sơ người dùng",
     "Your editable transaction range has been set to All": "Phạm vi giao dịch có thể chỉnh sửa của bạn đã được đặt thành Tất cả",
     "Unable to update editable transaction range": "Không thể cập nhật phạm vi giao dịch có thể chỉnh sửa",
@@ -3027,6 +3035,13 @@
     "Hide Hidden Transaction Tags": "Ẩn thẻ giao dịch ẩn",
     "Transaction Templates": "Mẫu giao dịch",
     "Scheduled Transactions": "Giao dịch theo lịch trình",
+    "List View": "List View",
+    "Calendar View": "Calendar View",
+    "Active": "Active",
+    "Expired": "Expired",
+    "Show Hidden Scheduled Transactions": "Show Hidden Scheduled Transactions",
+    "Hide Hidden Scheduled Transactions": "Hide Hidden Scheduled Transactions",
+    "Unable to retrieve scheduled transaction calendar": "Unable to retrieve scheduled transaction calendar",
     "Template Name": "Tên mẫu",
     "No available template": "Không có mẫu nào khả dụng",
     "Once you add templates, you can long-press the Add button on the home page to quickly add a new transaction": "Sau khi bạn thêm mẫu, bạn có thể nhấn giữ nút Thêm trên trang chủ để nhanh chóng thêm giao dịch mới",

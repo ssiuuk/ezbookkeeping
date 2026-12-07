@@ -11,6 +11,7 @@
         "Spanish": "西班牙語",
         "French": "法語",
         "Hindi": "印地語",
+        "Indonesian": "印度尼西亞語",
         "Italian": "義大利語",
         "Japanese": "日語",
         "Kannada": "卡納達語",
@@ -150,6 +151,7 @@
             "everyMultiDaysOfMonth": "每月{days}",
             "everyMultiDaysOfYear": "每年{days}",
             "everyNDays": "每 {n} 天",
+            "nextPostingTime": "下次入帳：{time}",
             "youHaveAccounts": "您已經記錄了 {count} 個帳戶",
             "addNewTag": "新增標籤 \"{tag}\"",
             "clickToSelectedFile": "點擊選擇匯入檔案 ({extensions})",
@@ -1608,6 +1610,9 @@
         "accountListPage": {
             "outstandingBalance": "未清餘額",
             "availableBalance": "可用額度"
+        },
+        "scheduledTransactionListPage": {
+            "disabled": "已停用"
         }
     },
     "OK": "確定",
@@ -1852,6 +1857,7 @@
     "Change Language": "變更語言",
     "Date is too early": "日期過早",
     "User Canceled": "使用者已取消",
+    "Unable to load language resources. Please try again.": "無法載入語言資源，請重試。",
     "Welcome to ezBookkeeping": "歡迎使用 ezBookkeeping",
     "Please log in with your ezBookkeeping account": "請使用您的 ezBookkeeping 帳號登入",
     "Unlock Application": "解鎖應用程式",
@@ -2626,6 +2632,7 @@
     "Unable to retrieve transaction": "無法取得交易",
     "Unable to add transaction": "無法新增交易",
     "Unable to save transaction": "無法儲存交易",
+    "Unable to add transactions": "無法新增交易",
     "You have added a new transaction": "您已經新增交易",
     "You have saved this transaction": "您已經儲存此交易",
     "Do you want to save this transaction draft?": "您是否要儲存這筆交易草稿？",
@@ -2880,6 +2887,7 @@
     "Please enter your current password when modifying your password": "修改密碼時請輸入您目前的密碼",
     "Nothing has been modified": "沒有修改的項目",
     "Your profile has been successfully updated": "您的使用者資料更新成功",
+    "Your profile has been successfully updated, but the language resources could not be loaded.": "您的使用者資料更新成功，但無法載入語言資源。",
     "Unable to update user profile": "無法更新使用者資料",
     "Your editable transaction range has been set to All": "您的可編輯交易範圍已設定為全部",
     "Unable to update editable transaction range": "無法更新可編輯交易範圍",
@@ -3027,6 +3035,13 @@
     "Hide Hidden Transaction Tags": "不顯示隱藏的交易標籤",
     "Transaction Templates": "交易範本",
     "Scheduled Transactions": "定期交易",
+    "List View": "清單檢視",
+    "Calendar View": "日曆檢視",
+    "Active": "活躍",
+    "Expired": "已過期",
+    "Show Hidden Scheduled Transactions": "顯示隱藏的定期交易",
+    "Hide Hidden Scheduled Transactions": "不顯示隱藏的定期交易",
+    "Unable to retrieve scheduled transaction calendar": "無法取得定期交易日曆",
     "Template Name": "範本名稱",
     "No available template": "沒有可用的範本",
     "Once you add templates, you can long-press the Add button on the home page to quickly add a new transaction": "當新增範本後，您可以在首頁長按新增按鈕快速新增交易",

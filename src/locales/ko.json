@@ -11,6 +11,7 @@
         "Spanish": "스페인어",
         "French": "프랑스어",
         "Hindi": "힌디어",
+        "Indonesian": "인도네시아어",
         "Italian": "이탈리아어",
         "Japanese": "일본어",
         "Kannada": "칸나다어",
@@ -150,6 +151,7 @@
             "everyMultiDaysOfMonth": "매월 {days}일",
             "everyMultiDaysOfYear": "Every {days} of year",
             "everyNDays": "Every {n} days",
+            "nextPostingTime": "Next posting: {time}",
             "youHaveAccounts": "{count}개의 계정을 기록했습니다",
             "addNewTag": "새 태그 \"{tag}\"를 추가했습니다.",
             "clickToSelectedFile": "클릭해서 내보내기할 파일을 선택하세요 ({extensions})",
@@ -1608,6 +1610,9 @@
         "accountListPage": {
             "outstandingBalance": "Outstanding",
             "availableBalance": "Available"
+        },
+        "scheduledTransactionListPage": {
+            "disabled": "Disabled"
         }
     },
     "OK": "확인",
@@ -1852,6 +1857,7 @@
     "Change Language": "언어 변경",
     "Date is too early": "날짜가 너무 이름니다",
     "User Canceled": "사용자가 취소했습니다",
+    "Unable to load language resources. Please try again.": "Unable to load language resources. Please try again.",
     "Welcome to ezBookkeeping": "ezBookkeeping에 오신 것을 환영합니다",
     "Please log in with your ezBookkeeping account": "ezBookkeeping 계정으로 로그인해 주세요",
     "Unlock Application": "애플리케이션 잠금 해제",
@@ -2626,6 +2632,7 @@
     "Unable to retrieve transaction": "거래를 검색할 수 없습니다",
     "Unable to add transaction": "거래를 추가할 수 없습니다",
     "Unable to save transaction": "거래를 저장할 수 없습니다",
+    "Unable to add transactions": "Unable to add transactions",
     "You have added a new transaction": "새 거래를 추가했습니다",
     "You have saved this transaction": "이 거래를 저장했습니다",
     "Do you want to save this transaction draft?": "이 거래 초안을 저장하시겠습니까?",
@@ -2880,6 +2887,7 @@
     "Please enter your current password when modifying your password": "비밀번호를 수정할 때 현재 비밀번호를 입력해 주십시오.",
     "Nothing has been modified": "수정된 내용이 없습니다.",
     "Your profile has been successfully updated": "프로필이 성공적으로 업데이트되었습니다.",
+    "Your profile has been successfully updated, but the language resources could not be loaded.": "Your profile has been successfully updated, but the language resources could not be loaded.",
     "Unable to update user profile": "사용자 프로필을 업데이트할 수 없습니다.",
     "Your editable transaction range has been set to All": "편집 가능한 거래 범위가 모두로 설정되었습니다.",
     "Unable to update editable transaction range": "편집 가능한 거래 범위를 업데이트할 수 없습니다.",
@@ -3027,6 +3035,13 @@
     "Hide Hidden Transaction Tags": "숨겨진 거래 태그 숨기기",
     "Transaction Templates": "거래 템플릿",
     "Scheduled Transactions": "예정된 거래",
+    "List View": "List View",
+    "Calendar View": "Calendar View",
+    "Active": "Active",
+    "Expired": "Expired",
+    "Show Hidden Scheduled Transactions": "Show Hidden Scheduled Transactions",
+    "Hide Hidden Scheduled Transactions": "Hide Hidden Scheduled Transactions",
+    "Unable to retrieve scheduled transaction calendar": "Unable to retrieve scheduled transaction calendar",
     "Template Name": "템플릿 이름",
     "No available template": "사용 가능한 템플릿이 없습니다.",
     "Once you add templates, you can long-press the Add button on the home page to quickly add a new transaction": "템플릿을 추가하면 홈 페이지에서 추가 버튼을 길게 눌러 새 거래를 빠르게 추가할 수 있습니다.",

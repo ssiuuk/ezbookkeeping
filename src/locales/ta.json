@@ -11,6 +11,7 @@
         "Spanish": "ஸ்பானிஷ்",
         "French": "பிரெஞ்சு",
         "Hindi": "இந்தி",
+        "Indonesian": "இந்தோனேசியன்",
         "Italian": "இத்தாலியன்",
         "Japanese": "ஜப்பானியம்",
         "Kannada": "கன்னடம்",
@@ -150,6 +151,7 @@
             "everyMultiDaysOfMonth": "மாதத்தில் ஒவ்வொரு {days}",
             "everyMultiDaysOfYear": "Every {days} of year",
             "everyNDays": "Every {n} days",
+            "nextPostingTime": "Next posting: {time}",
             "youHaveAccounts": "நீங்கள் {count} கணக்குகளை பதிவு செய்துள்ளீர்கள்",
             "addNewTag": "புதிய குறிச்சொல் சேர்க்க \"{tag}\"",
             "clickToSelectedFile": "இறக்குமதி கோப்பைத் தேர்ந்தெடுக்க கிளிக் செய்யவும் ({extensions})",
@@ -1608,6 +1610,9 @@
         "accountListPage": {
             "outstandingBalance": "Outstanding",
             "availableBalance": "Available"
+        },
+        "scheduledTransactionListPage": {
+            "disabled": "Disabled"
         }
     },
     "OK": "சரி",
@@ -1852,6 +1857,7 @@
     "Change Language": "மொழியை மாற்று",
     "Date is too early": "தேதி மிக முன்னதாக உள்ளது",
     "User Canceled": "பயனர் ரத்துப்படுத்தியுள்ளார்",
+    "Unable to load language resources. Please try again.": "Unable to load language resources. Please try again.",
     "Welcome to ezBookkeeping": "ezBookkeeping க்கு வரவேற்கிறோம்",
     "Please log in with your ezBookkeeping account": "உங்கள் ezBookkeeping கணக்குடன் உள்நுழையவும்",
     "Unlock Application": "பயன்பாடுவை அன்‌பூட்டு செய்",
@@ -2626,6 +2632,7 @@
     "Unable to retrieve transaction": "பரிவர்த்தனை பெற முடியவில்லை",
     "Unable to add transaction": "பரிவர்த்தனை சேர்க்க முடியவில்லை",
     "Unable to save transaction": "பரிவர்த்தனை சேமிக்க முடியவில்லை",
+    "Unable to add transactions": "Unable to add transactions",
     "You have added a new transaction": "நீங்கள் புதிய பரிவர்த்தனையை சேர்த்தள்ளீர்கள்",
     "You have saved this transaction": "நீங்கள் இந்த பரிவர்த்தனையை சேமித்தீர்கள்",
     "Do you want to save this transaction draft?": "இந்த பரிவர்த்தனையின் வரைவு சேமிக்கவா?",
@@ -2880,6 +2887,7 @@
     "Please enter your current password when modifying your password": "கடவுச்சொல் மாற்றும்போது உங்கள் தற்போதைய கடவுச்சொல் உள்ளிடவும்",
     "Nothing has been modified": "எந்த மாற்றம் ஆகவில்லை",
     "Your profile has been successfully updated": "உங்கள் ப்ரோகோப்பு வெற்றிகரமாக புதுப்பிக்கப்பட்டது",
+    "Your profile has been successfully updated, but the language resources could not be loaded.": "Your profile has been successfully updated, but the language resources could not be loaded.",
     "Unable to update user profile": "பயனர் ப்ரோகோப்பு புதுப்பிக்க முடியவில்லை",
     "Your editable transaction range has been set to All": "திருத்தக்கூடிய பரிவர்த்தனை வரம்பு 'அனைத்தும்' என்று அமை செய்யப்பட்டது",
     "Unable to update editable transaction range": "திருத்தக்கூடிய வரம்பு புதுப்பிக்க முடியவில்லை",
@@ -3027,6 +3035,13 @@
     "Hide Hidden Transaction Tags": "மறைந்த பரிவர்த்தனை குறிச்சொற்களை மறை",
     "Transaction Templates": "பரிவர்த்தனை வார்ப்புரு‌கள்",
     "Scheduled Transactions": "திட்டமிட்ட பரிவர்த்தனைகள்",
+    "List View": "List View",
+    "Calendar View": "Calendar View",
+    "Active": "Active",
+    "Expired": "Expired",
+    "Show Hidden Scheduled Transactions": "Show Hidden Scheduled Transactions",
+    "Hide Hidden Scheduled Transactions": "Hide Hidden Scheduled Transactions",
+    "Unable to retrieve scheduled transaction calendar": "Unable to retrieve scheduled transaction calendar",
     "Template Name": "வார்ப்புரு பெயர்",
     "No available template": "எந்த வார்ப்புரு கிடைக்கவில்லை",
     "Once you add templates, you can long-press the Add button on the home page to quickly add a new transaction": "நீங்கள் வார்ப்புரு‌களை சேர்த்த பின்பு, முகப்புப் பக்கத்தில் Add பட்டன் ஐ நீண்ட நேரம் அழுத்தி புதிய பரிவர்த்தனையை விரைவாக சேர்க்கலாம்",

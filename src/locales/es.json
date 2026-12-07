@@ -11,6 +11,7 @@
         "Spanish": "Español",
         "French": "Francés",
         "Hindi": "Hindi",
+        "Indonesian": "Indonesio",
         "Italian": "Italiano",
         "Japanese": "Japonés",
         "Kannada": "Canarés",
@@ -150,6 +151,7 @@
             "everyMultiDaysOfMonth": "Cada {days} del mes",
             "everyMultiDaysOfYear": "Every {days} of year",
             "everyNDays": "Every {n} days",
+            "nextPostingTime": "Next posting: {time}",
             "youHaveAccounts": "Has registrado {count} cuentas",
             "addNewTag": "Agregar nueva etiqueta \"{tag}\"",
             "clickToSelectedFile": "Haz clic para seleccionar el archivo de importación ({extensions})",
@@ -1608,6 +1610,9 @@
         "accountListPage": {
             "outstandingBalance": "Pendiente",
             "availableBalance": "Disponible"
+        },
+        "scheduledTransactionListPage": {
+            "disabled": "Disabled"
         }
     },
     "OK": "Aceptar",
@@ -1852,6 +1857,7 @@
     "Change Language": "Cambiar idioma",
     "Date is too early": "La Fecha Es Demasiado Temprana",
     "User Canceled": "Usuario cancelado",
+    "Unable to load language resources. Please try again.": "Unable to load language resources. Please try again.",
     "Welcome to ezBookkeeping": "Bienvenido a ezBookkeeping",
     "Please log in with your ezBookkeeping account": "Inicia sesión con tu cuenta de ezBookkeeping",
     "Unlock Application": "Desbloquear aplicación",
@@ -2628,6 +2634,7 @@
     "Unable to retrieve transaction": "No se puede recuperar la transacción",
     "Unable to add transaction": "No se puede agregar la transacción",
     "Unable to save transaction": "No se puede guardar la transacción",
+    "Unable to add transactions": "Unable to add transactions",
     "You have added a new transaction": "Se ha añadido una nueva transacción",
     "You have saved this transaction": "Se ha guardado esta transacción",
     "Do you want to save this transaction draft?": "¿Quieres guardar este borrador de transacción?",
@@ -2882,6 +2889,7 @@
     "Please enter your current password when modifying your password": "Por favor introduce tu contraseña actual cuando modifiques tu contraseña",
     "Nothing has been modified": "No se ha modificado nada",
     "Your profile has been successfully updated": "Tu perfil se ha actualizado correctamente",
+    "Your profile has been successfully updated, but the language resources could not be loaded.": "Your profile has been successfully updated, but the language resources could not be loaded.",
     "Unable to update user profile": "No se puede actualizar el perfil de usuario",
     "Your editable transaction range has been set to All": "Tu rango de transacciones editables se ha establecido en Todos",
     "Unable to update editable transaction range": "No se puede actualizar el rango de transacciones editables",
@@ -3029,6 +3037,13 @@
     "Hide Hidden Transaction Tags": "Ocultar etiquetas de transacciones ocultas",
     "Transaction Templates": "Plantillas de transacciones",
     "Scheduled Transactions": "Transacciones programadas",
+    "List View": "List View",
+    "Calendar View": "Calendar View",
+    "Active": "Active",
+    "Expired": "Expired",
+    "Show Hidden Scheduled Transactions": "Show Hidden Scheduled Transactions",
+    "Hide Hidden Scheduled Transactions": "Hide Hidden Scheduled Transactions",
+    "Unable to retrieve scheduled transaction calendar": "Unable to retrieve scheduled transaction calendar",
     "Template Name": "Nombre de la plantilla",
     "No available template": "No hay plantilla disponible",
     "Once you add templates, you can long-press the Add button on the home page to quickly add a new transaction": "Una vez que agregue plantillas, puede presionar prolongadamente el botón Agregar en la página de inicio para agregar rápidamente una nueva transacción.",

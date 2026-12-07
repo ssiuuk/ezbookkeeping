@@ -3671,40 +3671,9 @@ func (s *TransactionService) createTransactionByScheduledTransactionTemplate(c c
 
 	transactionTimezoneUtcOffset := utils.GetTimezoneOffsetMinutes(transactionTime.Unix(), templateTimezone)
 
-	if template.ScheduledFrequencyType == models.TRANSACTION_SCHEDULE_FREQUENCY_TYPE_MONTHLY {
-		maxDayInMonth := utils.GetMaxDayOfMonth(transactionTime.Year(), transactionTime.Month())
-
-		for i := 0; i < len(frequencyValues); i++ {
-			if frequencyValues[i] < 0 {
-				frequencyValues[i] = int64(maxDayInMonth) + frequencyValues[i] + 1
-			}
-		}
-	}
-
-	frequencyValueSet := utils.ToSet(frequencyValues)
-
-	if template.ScheduledFrequencyType == models.TRANSACTION_SCHEDULE_FREQUENCY_TYPE_WEEKLY && !frequencyValueSet[int64(transactionTime.Weekday())] {
-		log.Infof(c, "[transactions.CreateScheduledTransactions] transaction template \"id:%d\" does not need to create transaction, today is %s", template.TemplateId, startTimeInUTC.Weekday())
+	if !template.IsScheduledOnDate(*transactionTime, frequencyValues) {
+		log.Infof(c, "[transactions.CreateScheduledTransactions] transaction template \"id:%d\" does not need to create transaction on this date", template.TemplateId)
 		return nil, nil
-	} else if template.ScheduledFrequencyType == models.TRANSACTION_SCHEDULE_FREQUENCY_TYPE_MONTHLY && !frequencyValueSet[int64(transactionTime.Day())] {
-		log.Infof(c, "[transactions.CreateScheduledTransactions] transaction template \"id:%d\" does not need to create transaction, today is %d of month", template.TemplateId, startTimeInUTC.Day())
-		return nil, nil
-	} else if template.ScheduledFrequencyType == models.TRANSACTION_SCHEDULE_FREQUENCY_TYPE_YEARLY && !frequencyValueSet[int64(transactionTime.Month())*100+int64(transactionTime.Day())] {
-		log.Infof(c, "[transactions.CreateScheduledTransactions] transaction template \"id:%d\" does not need to create transaction, today is %d-%d of year", template.TemplateId, startTimeInUTC.Month(), startTimeInUTC.Day())
-		return nil, nil
-	} else if template.ScheduledFrequencyType.IsEveryNInterval() {
-		if template.ScheduledStartTime == nil || len(frequencyValues) != 1 || frequencyValues[0] <= 0 {
-			log.Warnf(c, "[transactions.CreateScheduledTransactions] transaction template \"id:%d\" has invalid scheduled transaction frequency for every N interval", template.TemplateId)
-			return nil, nil
-		}
-
-		n := frequencyValues[0]
-		startDate := time.Unix(*template.ScheduledStartTime, 0).In(templateTimezone)
-
-		if !isScheduledEveryNIntervalDate(template.ScheduledFrequencyType, n, startDate, *transactionTime) {
-			log.Infof(c, "[transactions.CreateScheduledTransactions] transaction template \"id:%d\" does not need to create transaction, %s is not in the interval %d from start date %s", template.TemplateId, transactionTime.Format("2006-01-02"), n, startDate.Format("2006-01-02"))
-			return nil, nil
-		}
 	}
 
 	if template.ScheduledStartTime != nil && *template.ScheduledStartTime > transactionTime.Unix() {
@@ -4081,43 +4050,8 @@ func (s *TransactionService) isPicturesValid(sess datastore.DatabaseSession, tra
 }
 
 // isScheduledEveryNIntervalDate returns whether the local date of current time is one of the occurrences repeating every n units from the local date of start date
-// for months and years, if the day of start date does not exist in the target month (e.g. the 31st, or Feb 29), the last day of that month is used
 func isScheduledEveryNIntervalDate(frequencyType models.TransactionScheduleFrequencyType, n int64, startDate time.Time, currentTime time.Time) bool {
-	if n <= 0 {
-		return false
-	}
-
-	switch frequencyType {
-	case models.TRANSACTION_SCHEDULE_FREQUENCY_TYPE_EVERY_N_DAYS, models.TRANSACTION_SCHEDULE_FREQUENCY_TYPE_EVERY_N_WEEKS:
-		intervalDays := n
-
-		if frequencyType == models.TRANSACTION_SCHEDULE_FREQUENCY_TYPE_EVERY_N_WEEKS {
-			intervalDays = n * 7
-		}
-
-		daysDiff := int64(utils.GetDaysBetweenDates(startDate, currentTime))
-		return daysDiff >= 0 && daysDiff%intervalDays == 0
-	case models.TRANSACTION_SCHEDULE_FREQUENCY_TYPE_EVERY_N_MONTHS:
-		monthsDiff := int64((currentTime.Year()-startDate.Year())*12 + int(currentTime.Month()) - int(startDate.Month()))
-
-		if monthsDiff < 0 || monthsDiff%n != 0 {
-			return false
-		}
-
-		expectedDay := min(startDate.Day(), utils.GetMaxDayOfMonth(currentTime.Year(), currentTime.Month()))
-		return currentTime.Day() == expectedDay
-	case models.TRANSACTION_SCHEDULE_FREQUENCY_TYPE_EVERY_N_YEARS:
-		yearsDiff := int64(currentTime.Year() - startDate.Year())
-
-		if yearsDiff < 0 || yearsDiff%n != 0 || currentTime.Month() != startDate.Month() {
-			return false
-		}
-
-		expectedDay := min(startDate.Day(), utils.GetMaxDayOfMonth(currentTime.Year(), currentTime.Month()))
-		return currentTime.Day() == expectedDay
-	default:
-		return false
-	}
+	return models.IsScheduledEveryNIntervalDate(frequencyType, n, startDate, currentTime)
 }
 
 // scheduledTransactionJobInterval is the interval of the cron job which creates scheduled transactions

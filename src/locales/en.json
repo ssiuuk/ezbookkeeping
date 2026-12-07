@@ -11,6 +11,7 @@
         "Spanish": "Spanish",
         "French": "French",
         "Hindi": "Hindi",
+        "Indonesian": "Indonesian",
         "Italian": "Italian",
         "Japanese": "Japanese",
         "Kannada": "Kannada",
@@ -150,6 +151,7 @@
             "everyMultiDaysOfMonth": "Every {days} of month",
             "everyMultiDaysOfYear": "Every {days} of year",
             "everyNDays": "Every {n} days",
+            "nextPostingTime": "Next posting: {time}",
             "youHaveAccounts": "You have recorded {count} accounts",
             "addNewTag": "Add new tag \"{tag}\"",
             "clickToSelectedFile": "Click to select import file ({extensions})",
@@ -1608,6 +1610,9 @@
         "accountListPage": {
             "outstandingBalance": "Outstanding",
             "availableBalance": "Available"
+        },
+        "scheduledTransactionListPage": {
+            "disabled": "Disabled"
         }
     },
     "OK": "OK",
@@ -1852,6 +1857,7 @@
     "Change Language": "Change Language",
     "Date is too early": "Date is too early",
     "User Canceled": "User Canceled",
+    "Unable to load language resources. Please try again.": "Unable to load language resources. Please try again.",
     "Welcome to ezBookkeeping": "Welcome to ezBookkeeping",
     "Please log in with your ezBookkeeping account": "Please log in with your ezBookkeeping account",
     "Unlock Application": "Unlock Application",
@@ -2626,6 +2632,7 @@
     "Unable to retrieve transaction": "Unable to retrieve transaction",
     "Unable to add transaction": "Unable to add transaction",
     "Unable to save transaction": "Unable to save transaction",
+    "Unable to add transactions": "Unable to add transactions",
     "You have added a new transaction": "You have added a new transaction",
     "You have saved this transaction": "You have saved this transaction",
     "Do you want to save this transaction draft?": "Do you want to save this transaction draft?",
@@ -2880,6 +2887,7 @@
     "Please enter your current password when modifying your password": "Please enter your current password when modifying your password",
     "Nothing has been modified": "Nothing has been modified",
     "Your profile has been successfully updated": "Your profile has been successfully updated",
+    "Your profile has been successfully updated, but the language resources could not be loaded.": "Your profile has been successfully updated, but the language resources could not be loaded.",
     "Unable to update user profile": "Unable to update user profile",
     "Your editable transaction range has been set to All": "Your editable transaction range has been set to All",
     "Unable to update editable transaction range": "Unable to update editable transaction range",
@@ -3027,6 +3035,13 @@
     "Hide Hidden Transaction Tags": "Hide Hidden Transaction Tags",
     "Transaction Templates": "Transaction Templates",
     "Scheduled Transactions": "Scheduled Transactions",
+    "List View": "List View",
+    "Calendar View": "Calendar View",
+    "Active": "Active",
+    "Expired": "Expired",
+    "Show Hidden Scheduled Transactions": "Show Hidden Scheduled Transactions",
+    "Hide Hidden Scheduled Transactions": "Hide Hidden Scheduled Transactions",
+    "Unable to retrieve scheduled transaction calendar": "Unable to retrieve scheduled transaction calendar",
     "Template Name": "Template Name",
     "No available template": "No available template",
     "Once you add templates, you can long-press the Add button on the home page to quickly add a new transaction": "Once you add templates, you can long-press the Add button on the home page to quickly add a new transaction",

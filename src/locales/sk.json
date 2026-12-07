@@ -11,6 +11,7 @@
         "Spanish": "Španielčina",
         "French": "Francúzština",
         "Hindi": "Hindčina",
+        "Indonesian": "Indonézština",
         "Italian": "Taliančina",
         "Japanese": "Japončina",
         "Kannada": "Kannadčina",
@@ -150,6 +151,7 @@
             "everyMultiDaysOfMonth": "Každý {days} v mesiaci",
             "everyMultiDaysOfYear": "Každý {days} v roku",
             "everyNDays": "Každých {n} dní",
+            "nextPostingTime": "Next posting: {time}",
             "youHaveAccounts": "Máte zaznamenaných {count} účtov",
             "addNewTag": "Pridať nový štítok „{tag}“",
             "clickToSelectedFile": "Kliknite pre výber súboru na import ({extensions})",
@@ -1608,6 +1610,9 @@
         "accountListPage": {
             "outstandingBalance": "Dlžná suma",
             "availableBalance": "Dostupné"
+        },
+        "scheduledTransactionListPage": {
+            "disabled": "Disabled"
         }
     },
     "OK": "OK",
@@ -1852,6 +1857,7 @@
     "Change Language": "Zmeniť jazyk",
     "Date is too early": "Dátum je príliš skorý",
     "User Canceled": "Zrušené používateľom",
+    "Unable to load language resources. Please try again.": "Unable to load language resources. Please try again.",
     "Welcome to ezBookkeeping": "Vitajte v ezBookkeeping",
     "Please log in with your ezBookkeeping account": "Prihláste sa svojím účtom ezBookkeeping",
     "Unlock Application": "Odomknúť aplikáciu",
@@ -2626,6 +2632,7 @@
     "Unable to retrieve transaction": "Nepodarilo sa načítať transakciu",
     "Unable to add transaction": "Nepodarilo sa pridať transakciu",
     "Unable to save transaction": "Nepodarilo sa uložiť transakciu",
+    "Unable to add transactions": "Unable to add transactions",
     "You have added a new transaction": "Pridali ste novú transakciu",
     "You have saved this transaction": "Transakcia bola uložená",
     "Do you want to save this transaction draft?": "Chcete uložiť koncept tejto transakcie?",
@@ -2880,6 +2887,7 @@
     "Please enter your current password when modifying your password": "Pri zmene hesla zadajte aktuálne heslo",
     "Nothing has been modified": "Nič sa nezmenilo",
     "Your profile has been successfully updated": "Profil bol úspešne aktualizovaný",
+    "Your profile has been successfully updated, but the language resources could not be loaded.": "Your profile has been successfully updated, but the language resources could not be loaded.",
     "Unable to update user profile": "Profil sa nepodarilo aktualizovať",
     "Your editable transaction range has been set to All": "Rozsah upraviteľných transakcií bol nastavený na Všetko",
     "Unable to update editable transaction range": "Rozsah upraviteľných transakcií sa nepodarilo zmeniť",
@@ -3027,6 +3035,13 @@
     "Hide Hidden Transaction Tags": "Skryť skryté štítky",
     "Transaction Templates": "Šablóny transakcií",
     "Scheduled Transactions": "Plánované transakcie",
+    "List View": "List View",
+    "Calendar View": "Calendar View",
+    "Active": "Active",
+    "Expired": "Expired",
+    "Show Hidden Scheduled Transactions": "Show Hidden Scheduled Transactions",
+    "Hide Hidden Scheduled Transactions": "Hide Hidden Scheduled Transactions",
+    "Unable to retrieve scheduled transaction calendar": "Unable to retrieve scheduled transaction calendar",
     "Template Name": "Názov šablóny",
     "No available template": "Žiadna dostupná šablóna",
     "Once you add templates, you can long-press the Add button on the home page to quickly add a new transaction": "Po pridaní šablón môžete dlhým podržaním tlačidla Pridať na úvodnej stránke rýchlo pridať transakciu",

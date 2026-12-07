@@ -11,6 +11,7 @@
         "Spanish": "Ισπανικά",
         "French": "Γαλλικά",
         "Hindi": "Χίντι",
+        "Indonesian": "Ινδονησιακά",
         "Italian": "Ιταλικά",
         "Japanese": "Ιαπωνικά",
         "Kannada": "Κανάντα",
@@ -150,6 +151,7 @@
             "everyMultiDaysOfMonth": "Κάθε {days} του μήνα",
             "everyMultiDaysOfYear": "Κάθε {days} του έτους",
             "everyNDays": "Κάθε {n} ημέρες",
+            "nextPostingTime": "Next posting: {time}",
             "youHaveAccounts": "Έχετε καταχωρίσει {count} λογαριασμούς",
             "addNewTag": "Προσθήκη νέας ετικέτας \"{tag}\"",
             "clickToSelectedFile": "Κάντε κλικ για επιλογή αρχείου εισαγωγής ({extensions})",
@@ -1608,6 +1610,9 @@
         "accountListPage": {
             "outstandingBalance": "Outstanding",
             "availableBalance": "Available"
+        },
+        "scheduledTransactionListPage": {
+            "disabled": "Disabled"
         }
     },
     "OK": "OK",
@@ -1852,6 +1857,7 @@
     "Change Language": "Αλλαγή γλώσσας",
     "Date is too early": "Η ημερομηνία είναι υπερβολικά πρώιμη",
     "User Canceled": "Ακυρώθηκε από τον χρήστη",
+    "Unable to load language resources. Please try again.": "Unable to load language resources. Please try again.",
     "Welcome to ezBookkeeping": "Καλώς ήρθατε στο ezBookkeeping",
     "Please log in with your ezBookkeeping account": "Συνδεθείτε με τον λογαριασμό σας στο ezBookkeeping",
     "Unlock Application": "Ξεκλείδωμα εφαρμογής",
@@ -2626,6 +2632,7 @@
     "Unable to retrieve transaction": "Δεν είναι δυνατή η ανάκτηση της συναλλαγής",
     "Unable to add transaction": "Δεν είναι δυνατή η προσθήκη συναλλαγής",
     "Unable to save transaction": "Δεν είναι δυνατή η αποθήκευση της συναλλαγής",
+    "Unable to add transactions": "Unable to add transactions",
     "You have added a new transaction": "Προσθέσατε νέα συναλλαγή",
     "You have saved this transaction": "Αποθηκεύσατε αυτήν τη συναλλαγή",
     "Do you want to save this transaction draft?": "Θέλετε να αποθηκεύσετε αυτό το πρόχειρο συναλλαγής;",
@@ -2880,6 +2887,7 @@
     "Please enter your current password when modifying your password": "Εισαγάγετε τον τρέχοντα κωδικό πρόσβασης όταν αλλάζετε τον κωδικό σας",
     "Nothing has been modified": "Δεν έχει τροποποιηθεί τίποτα",
     "Your profile has been successfully updated": "Το προφίλ σας ενημερώθηκε με επιτυχία",
+    "Your profile has been successfully updated, but the language resources could not be loaded.": "Your profile has been successfully updated, but the language resources could not be loaded.",
     "Unable to update user profile": "Δεν είναι δυνατή η ενημέρωση του προφίλ χρήστη",
     "Your editable transaction range has been set to All": "Το εύρος επεξεργάσιμων συναλλαγών ορίστηκε σε «Όλες»",
     "Unable to update editable transaction range": "Δεν είναι δυνατή η ενημέρωση του εύρους επεξεργάσιμων συναλλαγών",
@@ -3027,6 +3035,13 @@
     "Hide Hidden Transaction Tags": "Απόκρυψη κρυφών ετικετών συναλλαγών",
     "Transaction Templates": "Πρότυπα συναλλαγών",
     "Scheduled Transactions": "Προγραμματισμένες συναλλαγές",
+    "List View": "List View",
+    "Calendar View": "Calendar View",
+    "Active": "Active",
+    "Expired": "Expired",
+    "Show Hidden Scheduled Transactions": "Show Hidden Scheduled Transactions",
+    "Hide Hidden Scheduled Transactions": "Hide Hidden Scheduled Transactions",
+    "Unable to retrieve scheduled transaction calendar": "Unable to retrieve scheduled transaction calendar",
     "Template Name": "Όνομα προτύπου",
     "No available template": "Δεν υπάρχει διαθέσιμο πρότυπο",
     "Once you add templates, you can long-press the Add button on the home page to quickly add a new transaction": "Μόλις προσθέσετε πρότυπα, μπορείτε να πατήσετε παρατεταμένα το κουμπί προσθήκης στην αρχική σελίδα για γρήγορη προσθήκη νέας συναλλαγής",
