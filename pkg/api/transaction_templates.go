@@ -216,7 +216,16 @@ func (a *TransactionTemplatesApi) TemplateCreateHandler(c *core.WebContext) (any
 
 	log.Infof(c, "[transaction_templates.TemplateCreateHandler] user \"uid:%d\" has created a new template \"id:%d\" successfully", uid, template.TemplateId)
 
-	a.createPastScheduledTransactions(c, template)
+	err = a.createPastScheduledTransactions(c, template)
+
+	if err != nil {
+		// the new scheduled transaction is removed, so that saving it again creates its past transactions
+		if deleteErr := a.templates.DeleteTemplate(c, uid, template.TemplateId); deleteErr != nil {
+			log.Errorf(c, "[transaction_templates.TemplateCreateHandler] failed to delete template \"id:%d\" for user \"uid:%d\" after failing to create its past transactions, because %s", template.TemplateId, uid, deleteErr.Error())
+		}
+
+		return nil, errs.Or(err, errs.ErrOperationFailed)
+	}
 
 	a.SetSubmissionRemarkIfEnable(duplicatechecker.DUPLICATE_CHECKER_TYPE_NEW_TEMPLATE, uid, templateCreateReq.ClientSessionId, utils.Int64ToString(template.TemplateId))
 	templateResp := template.ToTransactionTemplateInfoResponse(serverUtcOffset)
@@ -423,7 +432,16 @@ func (a *TransactionTemplatesApi) TemplateModifyHandler(c *core.WebContext) (any
 		scheduledTemplate := *newTemplate
 		scheduledTemplate.TemplateType = template.TemplateType
 		scheduledTemplate.CreatedUnixTime = template.CreatedUnixTime
-		a.createPastScheduledTransactions(c, &scheduledTemplate)
+		err = a.createPastScheduledTransactions(c, &scheduledTemplate)
+
+		if err != nil {
+			// the template is restored, so that saving the earlier start date again creates its past transactions
+			if restoreErr := a.templates.ModifyTemplate(c, template); restoreErr != nil {
+				log.Errorf(c, "[transaction_templates.TemplateModifyHandler] failed to restore template \"id:%d\" for user \"uid:%d\" after failing to create its past transactions, because %s", template.TemplateId, uid, restoreErr.Error())
+			}
+
+			return nil, errs.Or(err, errs.ErrOperationFailed)
+		}
 	}
 
 	serverUtcOffset := utils.GetServerTimezoneOffsetMinutes()
@@ -624,18 +642,23 @@ func (a *TransactionTemplatesApi) createNewTemplateModel(c *core.WebContext, uid
 }
 
 // createPastScheduledTransactions creates the transactions which a scheduled transaction template saved with a start date in the past would have created until now
-func (a *TransactionTemplatesApi) createPastScheduledTransactions(c *core.WebContext, template *models.TransactionTemplate) {
+func (a *TransactionTemplatesApi) createPastScheduledTransactions(c *core.WebContext, template *models.TransactionTemplate) error {
 	if template.TemplateType != models.TRANSACTION_TEMPLATE_TYPE_SCHEDULE {
-		return
+		return nil
 	}
 
 	transactions, err := services.Transactions.CreatePastScheduledTransactions(c, template, time.Now().Unix(), c.GetCurrentUid())
 
 	if err != nil {
-		log.Warnf(c, "[transaction_templates.createPastScheduledTransactions] created %d past transactions of template \"id:%d\" for user \"uid:%d\", then failed, because %s", len(transactions), template.TemplateId, template.Uid, err.Error())
-	} else if len(transactions) > 0 {
+		log.Warnf(c, "[transaction_templates.createPastScheduledTransactions] failed to create past transactions of template \"id:%d\" for user \"uid:%d\", because %s", template.TemplateId, template.Uid, err.Error())
+		return err
+	}
+
+	if len(transactions) > 0 {
 		log.Infof(c, "[transaction_templates.createPastScheduledTransactions] created %d past transactions of template \"id:%d\" for user \"uid:%d\"", len(transactions), template.TemplateId, template.Uid)
 	}
+
+	return nil
 }
 
 // parseScheduledSkipTime returns the first time of the given local date, the scheduled job does not create a transaction on that date

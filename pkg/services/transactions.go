@@ -4120,15 +4120,13 @@ func isScheduledEveryNIntervalDate(frequencyType models.TransactionScheduleFrequ
 	}
 }
 
-// maxPastScheduledTransactionCount is the most transactions CreatePastScheduledTransactions creates for one scheduled transaction template
-const maxPastScheduledTransactionCount = 1000
-
 // scheduledTransactionJobInterval is the interval of the cron job which creates scheduled transactions
 const scheduledTransactionJobInterval = 15 * time.Minute
 
 // CreatePastScheduledTransactions creates the transactions of a scheduled transaction template which were due between its start date and the given time,
 // but which the scheduled job has not created because the template did not exist yet (e.g. a template saved with a start date in the past),
-// and returns the created transactions, the occurrences which already have a transaction of the template on that date are not created again
+// and returns the created transactions. The occurrences which already have a transaction of the template on that date are not created again.
+// All the transactions are created in one database transaction, so either all of them or none of them are created.
 func (s *TransactionService) CreatePastScheduledTransactions(c core.Context, template *models.TransactionTemplate, currentUnixTime int64, creatorUid int64) ([]*models.Transaction, error) {
 	if template.Uid <= 0 {
 		return nil, errs.ErrUserIdInvalid
@@ -4150,28 +4148,30 @@ func (s *TransactionService) CreatePastScheduledTransactions(c core.Context, tem
 		existingDates[getScheduledTransactionLocalDate(existingTransactions[i].TransactionTime, existingTransactions[i].TimezoneUtcOffset)] = true
 	}
 
-	transactions := getPastScheduledTransactions(c, s, template, currentUnixTime, existingDates)
-	createdTransactions := make([]*models.Transaction, 0, len(transactions))
+	transactions, allTagIds := getPastScheduledTransactions(c, s, template, currentUnixTime, existingDates)
 
-	for i := 0; i < len(transactions); i++ {
-		transaction := transactions[i]
-		transaction.CreatedByUid = creatorUid
-		err := s.CreateTransaction(c, transaction, template.GetTagIds(), nil)
-
-		if err != nil {
-			log.Warnf(c, "[transactions.CreatePastScheduledTransactions] transaction template \"id:%d\" failed to create past transaction at %d, because %s", template.TemplateId, transaction.TransactionTime, err.Error())
-			return createdTransactions, err
-		}
-
-		createdTransactions = append(createdTransactions, transaction)
+	if len(transactions) < 1 {
+		return transactions, nil
 	}
 
-	return createdTransactions, nil
+	for i := 0; i < len(transactions); i++ {
+		transactions[i].CreatedByUid = creatorUid
+	}
+
+	err = s.BatchCreateTransactions(c, template.Uid, transactions, allTagIds, nil)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return transactions, nil
 }
 
-// getPastScheduledTransactions returns the transactions which the scheduled job would have created for the template from the day before its start date until the given time
-func getPastScheduledTransactions(c core.Context, s *TransactionService, template *models.TransactionTemplate, currentUnixTime int64, existingDates map[string]bool) []*models.Transaction {
+// getPastScheduledTransactions returns the transactions, and the tag ids of each of them by index, which the scheduled job would have created
+// for the template from the day before its start date until the given time
+func getPastScheduledTransactions(c core.Context, s *TransactionService, template *models.TransactionTemplate, currentUnixTime int64, existingDates map[string]bool) ([]*models.Transaction, map[int][]int64) {
 	var transactions []*models.Transaction
+	allTagIds := make(map[int][]int64)
 	const secondsPerDay = int64(24 * 60 * 60)
 
 	// the scheduled job runs on utc days, and the local date of an occurrence may be the utc day after
@@ -4179,16 +4179,19 @@ func getPastScheduledTransactions(c core.Context, s *TransactionService, templat
 	lastUtcDay := (currentUnixTime / secondsPerDay) * secondsPerDay
 	createdDates := make(map[string]bool)
 
-	for day := firstUtcDay; day <= lastUtcDay && len(transactions) < maxPastScheduledTransactionCount; day += secondsPerDay {
+	for day := firstUtcDay; day <= lastUtcDay; day += secondsPerDay {
 		scheduledUnixTime := day + int64(template.ScheduledAt)*60
+
+		// the job run at each interval boundary T creates the occurrences scheduled in [T, T + interval), see CreateScheduledTransactions,
+		// so an occurrence is left to the job until the boundary at or before its scheduled time has been reached
 		jobUnixTime := scheduledUnixTime - scheduledUnixTime%int64(scheduledTransactionJobInterval/time.Second)
 
-		// the scheduled job has not run for this occurrence yet, so it will create it
 		if jobUnixTime >= currentUnixTime {
 			break
 		}
 
-		transaction, _ := s.createTransactionByScheduledTransactionTemplate(c, template, time.Unix(scheduledUnixTime, 0).In(time.UTC), day)
+		// the same function as the scheduled job, which also returns the tag ids of the transaction
+		transaction, tagIds := s.createTransactionByScheduledTransactionTemplate(c, template, time.Unix(scheduledUnixTime, 0).In(time.UTC), day)
 
 		if transaction == nil {
 			continue
@@ -4201,10 +4204,15 @@ func getPastScheduledTransactions(c core.Context, s *TransactionService, templat
 		}
 
 		createdDates[localDate] = true
+
+		if len(tagIds) > 0 {
+			allTagIds[len(transactions)] = tagIds
+		}
+
 		transactions = append(transactions, transaction)
 	}
 
-	return transactions
+	return transactions, allTagIds
 }
 
 func getScheduledTransactionLocalDate(transactionTime int64, utcOffset int16) string {
