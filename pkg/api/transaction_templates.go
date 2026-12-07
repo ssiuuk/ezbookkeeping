@@ -216,6 +216,17 @@ func (a *TransactionTemplatesApi) TemplateCreateHandler(c *core.WebContext) (any
 
 	log.Infof(c, "[transaction_templates.TemplateCreateHandler] user \"uid:%d\" has created a new template \"id:%d\" successfully", uid, template.TemplateId)
 
+	err = a.createPastScheduledTransactions(c, template)
+
+	if err != nil {
+		// the new scheduled transaction is removed, so that saving it again creates its past transactions
+		if deleteErr := a.templates.DeleteTemplate(c, uid, template.TemplateId); deleteErr != nil {
+			log.Errorf(c, "[transaction_templates.TemplateCreateHandler] failed to delete template \"id:%d\" for user \"uid:%d\" after failing to create its past transactions, because %s", template.TemplateId, uid, deleteErr.Error())
+		}
+
+		return nil, errs.Or(err, errs.ErrOperationFailed)
+	}
+
 	a.SetSubmissionRemarkIfEnable(duplicatechecker.DUPLICATE_CHECKER_TYPE_NEW_TEMPLATE, uid, templateCreateReq.ClientSessionId, utils.Int64ToString(template.TemplateId))
 	templateResp := template.ToTransactionTemplateInfoResponse(serverUtcOffset)
 
@@ -399,6 +410,21 @@ func (a *TransactionTemplatesApi) TemplateModifyHandler(c *core.WebContext) (any
 				newTemplate.ScheduledTimezoneUtcOffset == template.ScheduledTimezoneUtcOffset {
 				return nil, errs.ErrNothingWillBeUpdated
 			}
+		}
+	}
+
+	// a start date moved earlier makes past dates due, so their transactions are created like for a new scheduled transaction.
+	// They are created before the template is saved: if creating them fails, nothing is saved and saving again retries,
+	// and if saving the template fails afterwards, the old start date is kept, so saving again retries too, skipping the dates already created.
+	if sourceUid == uid && template.TemplateType == models.TRANSACTION_TEMPLATE_TYPE_SCHEDULE && newTemplate.ScheduledStartTime != nil &&
+		(template.ScheduledStartTime == nil || *newTemplate.ScheduledStartTime < *template.ScheduledStartTime) {
+		scheduledTemplate := *newTemplate
+		scheduledTemplate.TemplateType = template.TemplateType
+		scheduledTemplate.CreatedUnixTime = template.CreatedUnixTime
+		err = a.createPastScheduledTransactions(c, &scheduledTemplate)
+
+		if err != nil {
+			return nil, errs.Or(err, errs.ErrOperationFailed)
 		}
 	}
 
@@ -610,6 +636,43 @@ func (a *TransactionTemplatesApi) createNewTemplateModel(c *core.WebContext, uid
 	}
 
 	return template, nil
+}
+
+// createPastScheduledTransactions creates the transactions which a scheduled transaction template saved with a start date in the past would have created until now
+func (a *TransactionTemplatesApi) createPastScheduledTransactions(c *core.WebContext, template *models.TransactionTemplate) error {
+	if template.TemplateType != models.TRANSACTION_TEMPLATE_TYPE_SCHEDULE {
+		return nil
+	}
+
+	transactions, err := services.Transactions.CreatePastScheduledTransactions(c, template, time.Now().Unix(), c.GetCurrentUid())
+
+	if err != nil {
+		log.Warnf(c, "[transaction_templates.createPastScheduledTransactions] failed to create past transactions of template \"id:%d\" for user \"uid:%d\", because %s", template.TemplateId, template.Uid, err.Error())
+		return err
+	}
+
+	if len(transactions) < 1 {
+		return nil
+	}
+
+	log.Infof(c, "[transaction_templates.createPastScheduledTransactions] created %d past transactions of template \"id:%d\" for user \"uid:%d\"", len(transactions), template.TemplateId, template.Uid)
+
+	// like the scheduled job, the budget alerts are checked for the budget period (calendar month) of now in the timezone of the transactions,
+	// so past expenses which fall in the current month count towards its alerts, and those of earlier months never send alerts for those months
+	expenseCategoryIds := make([]int64, 0, len(transactions))
+
+	for _, transaction := range transactions {
+		if transaction.Type == models.TRANSACTION_DB_TYPE_EXPENSE {
+			expenseCategoryIds = append(expenseCategoryIds, transaction.CategoryId)
+		}
+	}
+
+	if len(expenseCategoryIds) > 0 {
+		timezone := time.FixedZone("Transaction Timezone", int(transactions[len(transactions)-1].TimezoneUtcOffset)*60)
+		services.BudgetAlerts.CheckBudgetAlertsInBackground(c, template.Uid, utils.ToUniqueInt64Slice(expenseCategoryIds), timezone)
+	}
+
+	return nil
 }
 
 // parseScheduledSkipTime returns the first time of the given local date, the scheduled job does not create a transaction on that date

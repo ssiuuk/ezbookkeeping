@@ -1,9 +1,12 @@
 import { ref, computed } from 'vue';
 import { defineStore } from 'pinia';
 
+import { useTransactionsStore } from './transaction.ts';
+
 import { type BeforeResolveFunction, itemAndIndex, entries } from '@/core/base.ts';
 
 import { TransactionType } from '@/core/transaction.ts';
+import { TemplateType } from '@/core/template.ts';
 
 import {
     type TransactionTemplateInfoResponse,
@@ -255,6 +258,18 @@ export const useTransactionTemplatesStore = defineStore('transactionTemplates', 
                 }
 
                 const template = TransactionTemplate.ofTemplate(data.result);
+
+                // a scheduled transaction saved with a start date in the past also creates its past entries on the server
+                if (template.templateType === TemplateType.Schedule.type && !sourceBookId) {
+                    useTransactionsStore().updateStoreInvalidState({
+                        transactionList: true,
+                        reconciliationStatement: true,
+                        accountList: true,
+                        overview: true,
+                        statistics: true,
+                        explorer: true
+                    });
+                }
 
                 if (!isEdit) {
                     addTemplateToTransactionTemplateList(template.templateType, template);
