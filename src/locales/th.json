@@ -11,6 +11,7 @@
         "Spanish": "ภาษาสเปน",
         "French": "ภาษาฝรั่งเศส",
         "Hindi": "ภาษาฮินดี",
+        "Indonesian": "ภาษาอินโดนีเซีย",
         "Italian": "ภาษาอิตาลี",
         "Japanese": "ภาษาญี่ปุ่น",
         "Kannada": "ภาษากันนาดา",
@@ -150,6 +151,7 @@
             "everyMultiDaysOfMonth": "ทุกๆ {days} ของเดือน",
             "everyMultiDaysOfYear": "Every {days} of year",
             "everyNDays": "Every {n} days",
+            "nextPostingTime": "Next posting: {time}",
             "youHaveAccounts": "คุณได้บันทึกบัญชี {count} บัญชี",
             "addNewTag": "เพิ่มแท็กใหม่ \"{tag}\"",
             "clickToSelectedFile": "คลิกเพื่อเลือกไฟล์นำเข้า ({extensions})",
@@ -1608,6 +1610,9 @@
         "accountListPage": {
             "outstandingBalance": "Outstanding",
             "availableBalance": "Available"
+        },
+        "scheduledTransactionListPage": {
+            "disabled": "Disabled"
         }
     },
     "OK": "ตกลง",
@@ -1852,6 +1857,7 @@
     "Change Language": "เปลี่ยนภาษา",
     "Date is too early": "วันที่เร็วเกินไป",
     "User Canceled": "User Canceled",
+    "Unable to load language resources. Please try again.": "Unable to load language resources. Please try again.",
     "Welcome to ezBookkeeping": "ยินดีต้อนรับสู่ ezBookkeeping",
     "Please log in with your ezBookkeeping account": "กรุณาเข้าสู่ระบบด้วยบัญชี ezBookkeeping ของคุณ",
     "Unlock Application": "ปลดล็อกแอปพลิเคชัน",
@@ -2626,6 +2632,7 @@
     "Unable to retrieve transaction": "ไม่สามารถดึงข้อมูลรายการได้",
     "Unable to add transaction": "ไม่สามารถเพิ่มรายการได้",
     "Unable to save transaction": "ไม่สามารถบันทึกรายการได้",
+    "Unable to add transactions": "Unable to add transactions",
     "You have added a new transaction": "คุณได้เพิ่มรายการใหม่แล้ว",
     "You have saved this transaction": "คุณได้บันทึกรายการนี้แล้ว",
     "Do you want to save this transaction draft?": "คุณต้องการบันทึกร่างรายการนี้ไหม?",
@@ -2880,6 +2887,7 @@
     "Please enter your current password when modifying your password": "กรุณาใส่รหัสผ่านปัจจุบันเมื่อแก้ไขรหัสผ่าน",
     "Nothing has been modified": "ไม่มีการเปลี่ยนแปลงใดๆ",
     "Your profile has been successfully updated": "โปรไฟล์ของคุณถูกอัปเดตเรียบร้อยแล้ว",
+    "Your profile has been successfully updated, but the language resources could not be loaded.": "Your profile has been successfully updated, but the language resources could not be loaded.",
     "Unable to update user profile": "ไม่สามารถอัปเดตโปรไฟล์ผู้ใช้ได้",
     "Your editable transaction range has been set to All": "ช่วงรายการที่แก้ไขได้ถูกตั้งเป็นทั้งหมด",
     "Unable to update editable transaction range": "ไม่สามารถอัปเดตช่วงรายการที่แก้ไขได้",
@@ -3027,6 +3035,13 @@
     "Hide Hidden Transaction Tags": "ซ่อนแท็กรายการที่ซ่อนอยู่",
     "Transaction Templates": "แม่แบบรายการ",
     "Scheduled Transactions": "รายการตามกำหนด",
+    "List View": "List View",
+    "Calendar View": "Calendar View",
+    "Active": "Active",
+    "Expired": "Expired",
+    "Show Hidden Scheduled Transactions": "Show Hidden Scheduled Transactions",
+    "Hide Hidden Scheduled Transactions": "Hide Hidden Scheduled Transactions",
+    "Unable to retrieve scheduled transaction calendar": "Unable to retrieve scheduled transaction calendar",
     "Template Name": "ชื่อแม่แบบ",
     "No available template": "ไม่มีแม่แบบที่ใช้ได้",
     "Once you add templates, you can long-press the Add button on the home page to quickly add a new transaction": "เมื่อคุณเพิ่มแม่แบบแล้ว คุณสามารถกดปุ่มเพิ่มค้างไว้บนหน้าหลักเพื่อเพิ่มรายการใหม่อย่างรวดเร็ว",

@@ -81,7 +81,7 @@ export const useRootStore = defineStore('root', () => {
         transactionTagsStore.resetTransactionTags();
         projectsStore.resetProjects();
         transactionCategoriesStore.resetTransactionCategories();
-        transactionTemplatesStore.resetTransactionTemplates();
+        transactionTemplatesStore.resetNormalTransactionTemplates();
         accountsStore.resetAccounts();
         tokensStore.resetMapProxyToken();
 

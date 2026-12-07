@@ -11,6 +11,7 @@
         "Spanish": "Spaans",
         "French": "Frans",
         "Hindi": "Hindi",
+        "Indonesian": "Indonesisch",
         "Italian": "Italiaans",
         "Japanese": "Japans",
         "Kannada": "Kannada",
@@ -150,6 +151,7 @@
             "everyMultiDaysOfMonth": "Elke {days} van de maand",
             "everyMultiDaysOfYear": "Every {days} of year",
             "everyNDays": "Every {n} days",
+            "nextPostingTime": "Next posting: {time}",
             "youHaveAccounts": "Je hebt {count} rekeningen geregistreerd",
             "addNewTag": "Nieuwe tag toevoegen \"{tag}\"",
             "clickToSelectedFile": "Klik om importbestand te selecteren ({extensions})",
@@ -1608,6 +1610,9 @@
         "accountListPage": {
             "outstandingBalance": "Outstanding",
             "availableBalance": "Available"
+        },
+        "scheduledTransactionListPage": {
+            "disabled": "Disabled"
         }
     },
     "OK": "OK",
@@ -1852,6 +1857,7 @@
     "Change Language": "Taal wijzigen",
     "Date is too early": "Datum is te vroeg",
     "User Canceled": "User Canceled",
+    "Unable to load language resources. Please try again.": "Unable to load language resources. Please try again.",
     "Welcome to ezBookkeeping": "Welkom bij ezBookkeeping",
     "Please log in with your ezBookkeeping account": "Log in met je ezBookkeeping-account",
     "Unlock Application": "Applicatie ontgrendelen",
@@ -2626,6 +2632,7 @@
     "Unable to retrieve transaction": "Kan transactie niet ophalen",
     "Unable to add transaction": "Kan transactie niet toevoegen",
     "Unable to save transaction": "Kan transactie niet opslaan",
+    "Unable to add transactions": "Unable to add transactions",
     "You have added a new transaction": "Je hebt een nieuwe transactie toegevoegd",
     "You have saved this transaction": "Je hebt deze transactie opgeslagen",
     "Do you want to save this transaction draft?": "Wil je dit transactieconcept opslaan?",
@@ -2880,6 +2887,7 @@
     "Please enter your current password when modifying your password": "Voer je huidige wachtwoord in om je wachtwoord te wijzigen",
     "Nothing has been modified": "Er is niets gewijzigd",
     "Your profile has been successfully updated": "Je profiel is succesvol bijgewerkt",
+    "Your profile has been successfully updated, but the language resources could not be loaded.": "Your profile has been successfully updated, but the language resources could not be loaded.",
     "Unable to update user profile": "Kan gebruikersprofiel niet bijwerken",
     "Your editable transaction range has been set to All": "Je bewerkbare transactiebereik is ingesteld op ‘Alles’",
     "Unable to update editable transaction range": "Kan bewerkbare transactiebereik niet bijwerken",
@@ -3027,6 +3035,13 @@
     "Hide Hidden Transaction Tags": "Verborgen transactietags verbergen",
     "Transaction Templates": "Transactiesjablonen",
     "Scheduled Transactions": "Geplande transacties",
+    "List View": "List View",
+    "Calendar View": "Calendar View",
+    "Active": "Active",
+    "Expired": "Expired",
+    "Show Hidden Scheduled Transactions": "Show Hidden Scheduled Transactions",
+    "Hide Hidden Scheduled Transactions": "Hide Hidden Scheduled Transactions",
+    "Unable to retrieve scheduled transaction calendar": "Unable to retrieve scheduled transaction calendar",
     "Template Name": "Sjabloonnaam",
     "No available template": "Geen sjablonen beschikbaar",
     "Once you add templates, you can long-press the Add button on the home page to quickly add a new transaction": "Zodra je sjablonen hebt, kun je op de startpagina de knop ‘Toevoegen’ lang indrukken om snel een nieuwe transactie toe te voegen",

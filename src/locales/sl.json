@@ -11,6 +11,7 @@
         "Spanish": "Španščina",
         "French": "Francoščina",
         "Hindi": "Hindijščina",
+        "Indonesian": "Indonezijščina",
         "Italian": "Italijanščina",
         "Japanese": "Japonščina",
         "Kannada": "Kanada",
@@ -150,6 +151,7 @@
             "everyMultiDaysOfMonth": "Vsak {days} v mesecu",
             "everyMultiDaysOfYear": "Every {days} of year",
             "everyNDays": "Every {n} days",
+            "nextPostingTime": "Next posting: {time}",
             "youHaveAccounts": "Zabeležili ste {count} računov",
             "addNewTag": "Dodaj novo oznako \"{tag}\"",
             "clickToSelectedFile": "Kliknite za izbiro datoteke za uvoz ({extensions})",
@@ -1608,6 +1610,9 @@
         "accountListPage": {
             "outstandingBalance": "Outstanding",
             "availableBalance": "Available"
+        },
+        "scheduledTransactionListPage": {
+            "disabled": "Disabled"
         }
     },
     "OK": "V redu",
@@ -1852,6 +1857,7 @@
     "Change Language": "Spremeni jezik",
     "Date is too early": "Datum je prezgoden",
     "User Canceled": "Uporabnik je preklical",
+    "Unable to load language resources. Please try again.": "Unable to load language resources. Please try again.",
     "Welcome to ezBookkeeping": "Dobrodošli v ezBookkeeping",
     "Please log in with your ezBookkeeping account": "Prosimo, prijavite se s svojim računom ezBookkeeping",
     "Unlock Application": "Odkleni aplikacijo",
@@ -2626,6 +2632,7 @@
     "Unable to retrieve transaction": "Transakcije ni mogoče pridobiti",
     "Unable to add transaction": "Transakcije ni mogoče dodati",
     "Unable to save transaction": "Transakcije ni mogoče shraniti",
+    "Unable to add transactions": "Unable to add transactions",
     "You have added a new transaction": "Dodali ste novo transakcijo",
     "You have saved this transaction": "Transakcijo ste shranili",
     "Do you want to save this transaction draft?": "Ali želite shraniti osnutek transakcije?",
@@ -2880,6 +2887,7 @@
     "Please enter your current password when modifying your password": "Ob spreminjanju gesla vnesite svoje trenutno geslo",
     "Nothing has been modified": "Nič ni bilo spremenjeno",
     "Your profile has been successfully updated": "Vaš profil je bil uspešno posodobljen",
+    "Your profile has been successfully updated, but the language resources could not be loaded.": "Your profile has been successfully updated, but the language resources could not be loaded.",
     "Unable to update user profile": "Uporabniškega profila ni mogoče posodobiti",
     "Your editable transaction range has been set to All": "Vaš obseg urejanja transakcij je nastavljen na 'Vse'",
     "Unable to update editable transaction range": "Obsega urejanja transakcij ni mogoče posodobiti",
@@ -3027,6 +3035,13 @@
     "Hide Hidden Transaction Tags": "Skrij skrite oznake transakcij",
     "Transaction Templates": "Predloge transakcij",
     "Scheduled Transactions": "Načrtovane transakcije",
+    "List View": "List View",
+    "Calendar View": "Calendar View",
+    "Active": "Active",
+    "Expired": "Expired",
+    "Show Hidden Scheduled Transactions": "Show Hidden Scheduled Transactions",
+    "Hide Hidden Scheduled Transactions": "Hide Hidden Scheduled Transactions",
+    "Unable to retrieve scheduled transaction calendar": "Unable to retrieve scheduled transaction calendar",
     "Template Name": "Ime predloge",
     "No available template": "Ni razpoložljivih predlog",
     "Once you add templates, you can long-press the Add button on the home page to quickly add a new transaction": "Ko dodate predloge, lahko na začetni strani z dolgim pritiskom na gumb 'Dodaj' hitro dodate novo transakcijo",

@@ -11,6 +11,7 @@
         "Spanish": "स्पेनिश",
         "French": "फ़्रेंच",
         "Hindi": "हिन्दी",
+        "Indonesian": "इंडोनेशियाई",
         "Italian": "इतालवी",
         "Japanese": "जापानी",
         "Kannada": "कन्नड़",
@@ -150,6 +151,7 @@
             "everyMultiDaysOfMonth": "Every {days} of month",
             "everyMultiDaysOfYear": "Every {days} of year",
             "everyNDays": "Every {n} days",
+            "nextPostingTime": "Next posting: {time}",
             "youHaveAccounts": "You have recorded {count} accounts",
             "addNewTag": "Add new tag \"{tag}\"",
             "clickToSelectedFile": "Click to select import file ({extensions})",
@@ -1608,6 +1610,9 @@
         "accountListPage": {
             "outstandingBalance": "बकाया",
             "availableBalance": "उपलब्ध"
+        },
+        "scheduledTransactionListPage": {
+            "disabled": "Disabled"
         }
     },
     "OK": "ठीक है",
@@ -1852,6 +1857,7 @@
     "Change Language": "भाषा बदलें",
     "Date is too early": "दिनांक बहुत पुरानी है",
     "User Canceled": "उपयोगकर्ता ने रद्द किया",
+    "Unable to load language resources. Please try again.": "Unable to load language resources. Please try again.",
     "Welcome to ezBookkeeping": "ezBookkeeping में आपका स्वागत है",
     "Please log in with your ezBookkeeping account": "कृपया अपने ezBookkeeping खाते से लॉग इन करें",
     "Unlock Application": "एप्लिकेशन अनलॉक करें",
@@ -2626,6 +2632,7 @@
     "Unable to retrieve transaction": "लेन-देन प्राप्त नहीं हो सका",
     "Unable to add transaction": "लेन-देन जोड़ा नहीं जा सका",
     "Unable to save transaction": "लेन-देन सहेजा नहीं जा सका",
+    "Unable to add transactions": "Unable to add transactions",
     "You have added a new transaction": "आपने एक नया लेन-देन जोड़ा है",
     "You have saved this transaction": "आपने यह लेन-देन सहेज लिया है",
     "Do you want to save this transaction draft?": "क्या आप यह लेन-देन ड्राफ़्ट सहेजना चाहते हैं?",
@@ -2880,6 +2887,7 @@
     "Please enter your current password when modifying your password": "पासवर्ड बदलते समय कृपया अपना वर्तमान पासवर्ड दर्ज करें",
     "Nothing has been modified": "कुछ भी संशोधित नहीं हुआ",
     "Your profile has been successfully updated": "आपकी प्रोफ़ाइल सफलतापूर्वक अपडेट हो गई",
+    "Your profile has been successfully updated, but the language resources could not be loaded.": "Your profile has been successfully updated, but the language resources could not be loaded.",
     "Unable to update user profile": "उपयोगकर्ता प्रोफ़ाइल अपडेट नहीं हो सकी",
     "Your editable transaction range has been set to All": "आपकी संपादन योग्य लेन-देन सीमा \"सभी\" पर सेट कर दी गई है",
     "Unable to update editable transaction range": "संपादन योग्य लेन-देन सीमा अपडेट नहीं हो सकी",
@@ -3027,6 +3035,13 @@
     "Hide Hidden Transaction Tags": "छिपे लेन-देन टैग छिपाएँ",
     "Transaction Templates": "लेन-देन टेम्पलेट",
     "Scheduled Transactions": "अनुसूचित लेन-देन",
+    "List View": "List View",
+    "Calendar View": "Calendar View",
+    "Active": "Active",
+    "Expired": "Expired",
+    "Show Hidden Scheduled Transactions": "Show Hidden Scheduled Transactions",
+    "Hide Hidden Scheduled Transactions": "Hide Hidden Scheduled Transactions",
+    "Unable to retrieve scheduled transaction calendar": "Unable to retrieve scheduled transaction calendar",
     "Template Name": "टेम्पलेट नाम",
     "No available template": "कोई टेम्पलेट उपलब्ध नहीं",
     "Once you add templates, you can long-press the Add button on the home page to quickly add a new transaction": "टेम्पलेट जोड़ने के बाद, आप होम पेज पर जोड़ें बटन को देर तक दबाकर जल्दी से नया लेन-देन जोड़ सकते हैं",

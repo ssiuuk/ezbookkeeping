@@ -11,6 +11,7 @@
         "Spanish": "İspanyolca",
         "French": "Fransızca",
         "Hindi": "Hintçe",
+        "Indonesian": "Endonezce",
         "Italian": "İtalyanca",
         "Japanese": "Japonca",
         "Kannada": "Kannada Dili",
@@ -150,6 +151,7 @@
             "everyMultiDaysOfMonth": "Ayın her {days} günü",
             "everyMultiDaysOfYear": "Yılın her {days} günü",
             "everyNDays": "Her {n} günde bir",
+            "nextPostingTime": "Next posting: {time}",
             "youHaveAccounts": "{count} adet hesap kaydettiniz",
             "addNewTag": "Yeni etiket ekle: \"{tag}\"",
             "clickToSelectedFile": "İçe aktarılacak dosyayı seçmek için tıklayın ({extensions})",
@@ -1608,6 +1610,9 @@
         "accountListPage": {
             "outstandingBalance": "Ödenmemiş",
             "availableBalance": "Kullanılabilir"
+        },
+        "scheduledTransactionListPage": {
+            "disabled": "Disabled"
         }
     },
     "OK": "Tamam",
@@ -1852,6 +1857,7 @@
     "Change Language": "Dili Değiştir",
     "Date is too early": "Tarih çok erken",
     "User Canceled": "Kullanıcı İptal Etti",
+    "Unable to load language resources. Please try again.": "Unable to load language resources. Please try again.",
     "Welcome to ezBookkeeping": "ezBookkeeping'e Hoş Geldiniz",
     "Please log in with your ezBookkeeping account": "Lütfen ezBookkeeping hesabınızla giriş yapın",
     "Unlock Application": "Uygulamanın Kilidini Aç",
@@ -2626,6 +2632,7 @@
     "Unable to retrieve transaction": "İşlem alınamadı",
     "Unable to add transaction": "İşlem eklenemedi",
     "Unable to save transaction": "İşlem kaydedilemedi",
+    "Unable to add transactions": "Unable to add transactions",
     "You have added a new transaction": "Yeni bir işlem eklediniz",
     "You have saved this transaction": "Bu işlemi kaydettiniz",
     "Do you want to save this transaction draft?": "Bu işlem taslağını kaydetmek istiyor musunuz?",
@@ -2880,6 +2887,7 @@
     "Please enter your current password when modifying your password": "Şifrenizi değiştirirken lütfen mevcut şifrenizi girin",
     "Nothing has been modified": "Hiçbir şey değiştirilmedi",
     "Your profile has been successfully updated": "Profiliniz başarıyla güncellendi",
+    "Your profile has been successfully updated, but the language resources could not be loaded.": "Your profile has been successfully updated, but the language resources could not be loaded.",
     "Unable to update user profile": "Kullanıcı profili güncellenemedi",
     "Your editable transaction range has been set to All": "Düzenlenebilir işlem aralığınız 'Tümü' olarak ayarlandı",
     "Unable to update editable transaction range": "Düzenlenebilir işlem aralığı güncellenemedi",
@@ -3027,6 +3035,13 @@
     "Hide Hidden Transaction Tags": "Gizli İşlem Etiketlerini Gizle",
     "Transaction Templates": "İşlem Şablonları",
     "Scheduled Transactions": "Planlanmış İşlemler",
+    "List View": "List View",
+    "Calendar View": "Calendar View",
+    "Active": "Active",
+    "Expired": "Expired",
+    "Show Hidden Scheduled Transactions": "Show Hidden Scheduled Transactions",
+    "Hide Hidden Scheduled Transactions": "Hide Hidden Scheduled Transactions",
+    "Unable to retrieve scheduled transaction calendar": "Unable to retrieve scheduled transaction calendar",
     "Template Name": "Şablon Adı",
     "No available template": "Mevcut şablon yok",
     "Once you add templates, you can long-press the Add button on the home page to quickly add a new transaction": "Şablon ekledikten sonra, hızlıca yeni bir işlem eklemek için ana sayfadaki Ekle butonuna uzun basabilirsiniz",

@@ -11,6 +11,7 @@
         "Spanish": "Spaniolă",
         "French": "Franceză",
         "Hindi": "Hindi",
+        "Indonesian": "Indoneziană",
         "Italian": "Italiană",
         "Japanese": "Japoneză",
         "Kannada": "Kannada",
@@ -150,6 +151,7 @@
             "everyMultiDaysOfMonth": "În fiecare {days} din lună",
             "everyMultiDaysOfYear": "În fiecare {days} din an",
             "everyNDays": "La fiecare {n} zile",
+            "nextPostingTime": "Next posting: {time}",
             "youHaveAccounts": "Ai înregistrat {count} conturi",
             "addNewTag": "Adaugă eticheta nouă „{tag}”",
             "clickToSelectedFile": "Fă clic pentru a selecta fișierul de import ({extensions})",
@@ -1608,6 +1610,9 @@
         "accountListPage": {
             "outstandingBalance": "Outstanding",
             "availableBalance": "Available"
+        },
+        "scheduledTransactionListPage": {
+            "disabled": "Disabled"
         }
     },
     "OK": "OK",
@@ -1852,6 +1857,7 @@
     "Change Language": "Schimbă limba",
     "Date is too early": "Data este prea timpurie",
     "User Canceled": "Anulat de utilizator",
+    "Unable to load language resources. Please try again.": "Unable to load language resources. Please try again.",
     "Welcome to ezBookkeeping": "Bun venit la ezBookkeeping",
     "Please log in with your ezBookkeeping account": "Te rugăm să te autentifici cu contul ezBookkeeping",
     "Unlock Application": "Deblochează aplicația",
@@ -2626,6 +2632,7 @@
     "Unable to retrieve transaction": "Nu s-a putut prelua tranzacția",
     "Unable to add transaction": "Nu s-a putut adăuga tranzacția",
     "Unable to save transaction": "Nu s-a putut salva tranzacția",
+    "Unable to add transactions": "Unable to add transactions",
     "You have added a new transaction": "Ai adăugat o tranzacție nouă",
     "You have saved this transaction": "Ai salvat această tranzacție",
     "Do you want to save this transaction draft?": "Dorești să salvezi această schiță de tranzacție?",
@@ -2880,6 +2887,7 @@
     "Please enter your current password when modifying your password": "Te rugăm să introduci parola curentă atunci când îți modifici parola",
     "Nothing has been modified": "Nimic nu a fost modificat",
     "Your profile has been successfully updated": "Profilul tău a fost actualizat cu succes",
+    "Your profile has been successfully updated, but the language resources could not be loaded.": "Your profile has been successfully updated, but the language resources could not be loaded.",
     "Unable to update user profile": "Nu s-a putut actualiza profilul utilizatorului",
     "Your editable transaction range has been set to All": "Intervalul de tranzacții editabil a fost setat la „Toate”",
     "Unable to update editable transaction range": "Nu s-a putut actualiza intervalul editabil de tranzacții",
@@ -3027,6 +3035,13 @@
     "Hide Hidden Transaction Tags": "Ascunde etichetele de tranzacții ascunse",
     "Transaction Templates": "Șabloane de tranzacții",
     "Scheduled Transactions": "Tranzacții programate",
+    "List View": "List View",
+    "Calendar View": "Calendar View",
+    "Active": "Active",
+    "Expired": "Expired",
+    "Show Hidden Scheduled Transactions": "Show Hidden Scheduled Transactions",
+    "Hide Hidden Scheduled Transactions": "Hide Hidden Scheduled Transactions",
+    "Unable to retrieve scheduled transaction calendar": "Unable to retrieve scheduled transaction calendar",
     "Template Name": "Nume șablon",
     "No available template": "Niciun șablon disponibil",
     "Once you add templates, you can long-press the Add button on the home page to quickly add a new transaction": "După ce adaugi șabloane, poți apăsa lung butonul „Adaugă” de pe pagina principală pentru a introduce rapid o tranzacție nouă",

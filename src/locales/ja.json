@@ -11,6 +11,7 @@
         "Spanish": "スペイン語",
         "French": "フランス語",
         "Hindi": "ヒンディー語",
+        "Indonesian": "インドネシア語",
         "Italian": "イタリア語",
         "Japanese": "日本語",
         "Kannada": "カンナダ語",
@@ -150,6 +151,7 @@
             "everyMultiDaysOfMonth": "毎月{days}日",
             "everyMultiDaysOfYear": "毎年{days}",
             "everyNDays": "{n}日ごと",
+            "nextPostingTime": "Next posting: {time}",
             "youHaveAccounts": "{count}件の口座を記録しました",
             "addNewTag": "新しいタグ「{tag}」を追加",
             "clickToSelectedFile": "クリックしてインポートファイルを選択します（{extensions}）",
@@ -1608,6 +1610,9 @@
         "accountListPage": {
             "outstandingBalance": "Outstanding",
             "availableBalance": "Available"
+        },
+        "scheduledTransactionListPage": {
+            "disabled": "Disabled"
         }
     },
     "OK": "OK",
@@ -1852,6 +1857,7 @@
     "Change Language": "言語の変更",
     "Date is too early": "日付が早すぎます",
     "User Canceled": "ユーザーがキャンセルしました",
+    "Unable to load language resources. Please try again.": "Unable to load language resources. Please try again.",
     "Welcome to ezBookkeeping": "ezBookkeepingへようこそ",
     "Please log in with your ezBookkeeping account": "ezBookkeepingアカウントにログインしてください",
     "Unlock Application": "アプリのロックを解除",
@@ -2626,6 +2632,7 @@
     "Unable to retrieve transaction": "取引を取得できません",
     "Unable to add transaction": "取引を追加できません",
     "Unable to save transaction": "取引を保存できません",
+    "Unable to add transactions": "Unable to add transactions",
     "You have added a new transaction": "新しい取引を追加しました",
     "You have saved this transaction": "この取引を保存しました",
     "Do you want to save this transaction draft?": "この取引の下書きを保存しますか？",
@@ -2880,6 +2887,7 @@
     "Please enter your current password when modifying your password": "パスワードを変更する場合は現在のパスワードを入力してください。",
     "Nothing has been modified": "何も変更されていません",
     "Your profile has been successfully updated": "プロフィールは正常に更新されました",
+    "Your profile has been successfully updated, but the language resources could not be loaded.": "Your profile has been successfully updated, but the language resources could not be loaded.",
     "Unable to update user profile": "ユーザープロフィールを更新できません",
     "Your editable transaction range has been set to All": "編集可能な取引範囲は「すべて」に設定されています",
     "Unable to update editable transaction range": "編集可能な取引範囲を更新できません",
@@ -3027,6 +3035,13 @@
     "Hide Hidden Transaction Tags": "非表示取引タグを非表示にします",
     "Transaction Templates": "取引テンプレート",
     "Scheduled Transactions": "スケジュールされた取引",
+    "List View": "List View",
+    "Calendar View": "Calendar View",
+    "Active": "Active",
+    "Expired": "Expired",
+    "Show Hidden Scheduled Transactions": "Show Hidden Scheduled Transactions",
+    "Hide Hidden Scheduled Transactions": "Hide Hidden Scheduled Transactions",
+    "Unable to retrieve scheduled transaction calendar": "Unable to retrieve scheduled transaction calendar",
     "Template Name": "テンプレート名",
     "No available template": "利用可能なテンプレートはありません",
     "Once you add templates, you can long-press the Add button on the home page to quickly add a new transaction": "テンプレートを追加したらホームページの[追加]ボタンを長押しして新しい取引をすばやく追加できます。",

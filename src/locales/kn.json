@@ -11,6 +11,7 @@
         "Spanish": "ಸ್ಪ್ಯಾನಿಷ್",
         "French": "ಫ್ರೆಂಚ್",
         "Hindi": "ಹಿಂದಿ",
+        "Indonesian": "ಇಂಡೋನೇಷಿಯನ್",
         "Italian": "ಇಟಾಲಿಯನ್",
         "Japanese": "ಜಪಾನೀಸ್",
         "Kannada": "ಕನ್ನಡ",
@@ -150,6 +151,7 @@
             "everyMultiDaysOfMonth": "ಪ್ರತಿ {days} ತಿಂಗಳಲ್ಲಿ",
             "everyMultiDaysOfYear": "Every {days} of year",
             "everyNDays": "Every {n} days",
+            "nextPostingTime": "Next posting: {time}",
             "youHaveAccounts": "ನೀವು {count} ಖಾತೆಗಳನ್ನು ದಾಖಲಿಸಿದ್ದೀರಿ",
             "addNewTag": "ಹೊಸ ಟ್ಯಾಗ್ ಸೇರಿಸಿ \"{tag}\"",
             "clickToSelectedFile": "ಆಮದು ಫೈಲ್ ಆಯ್ಕೆ ಮಾಡಲು ಕ್ಲಿಕ್ ಮಾಡಿ ({extensions})",
@@ -1608,6 +1610,9 @@
         "accountListPage": {
             "outstandingBalance": "Outstanding",
             "availableBalance": "Available"
+        },
+        "scheduledTransactionListPage": {
+            "disabled": "Disabled"
         }
     },
     "OK": "ಸರಿ",
@@ -1852,6 +1857,7 @@
     "Change Language": "ಭಾಷೆ ಬದಲಾಯಿಸಿ",
     "Date is too early": "ದಿನಾಂಕ ಬಹಳ ಬೇಗಿದೆ",
     "User Canceled": "ಬಳಕೆದಾರನು ರದ್ದುಗೊಳಿಸಿದ್ದಾರೆ",
+    "Unable to load language resources. Please try again.": "Unable to load language resources. Please try again.",
     "Welcome to ezBookkeeping": "ezBookkeeping ಗೆ ಸ್ವಾಗತ",
     "Please log in with your ezBookkeeping account": "ದಯವಿಟ್ಟು ನಿಮ್ಮ ezBookkeeping ಖಾತೆಯಿಂದ ಲಾಗಿನ್ ಆಗಿ",
     "Unlock Application": "ಅನ್ವಯವನ್ನು ಅನ್‌ಲಾಕ್ ಮಾಡಿ",
@@ -2626,6 +2632,7 @@
     "Unable to retrieve transaction": "ವಹಿವಾಟು ಪಡೆಯಲು ಸಾಧ್ಯವಾಗಿಲ್ಲ",
     "Unable to add transaction": "ವಹಿವಾಟು ಸೇರಿಸಲು ಸಾಧ್ಯವಾಗಿಲ್ಲ",
     "Unable to save transaction": "ವಹಿವಾಟು ಉಳಿಸಲು ಸಾಧ್ಯವಾಗಿಲ್ಲ",
+    "Unable to add transactions": "Unable to add transactions",
     "You have added a new transaction": "ನೀವು ಹೊಸ ವಹಿವಾಟನ್ನು ಸೇರಿಸಿದ್ದೀರಿ",
     "You have saved this transaction": "ನೀವು ಈ ವಹಿವಾಟನ್ನು ಉಳಿಸಿದ್ದೀರಿ",
     "Do you want to save this transaction draft?": "ಈ ವಹಿವಾಟಿನ ಕರಡು ಉಳಿಸಬೇಕೇ?",
@@ -2880,6 +2887,7 @@
     "Please enter your current password when modifying your password": "ಪಾಸ್‌ವರ್ಡ್ ಬದಲಾಯಿಸುವಾಗ ನಿಮ್ಮ ಪ್ರಸ್ತುತ ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ",
     "Nothing has been modified": "ಯಾವುದೇ ಬದಲಾವಣೆ ಆಗಿಲ್ಲ",
     "Your profile has been successfully updated": "ನಿಮ್ಮ ಪ್ರೊಫೈಲ್ ಯಶಸ್ವಿಯಾಗಿ ನವೀಕರಿಸಲಾಗಿದೆ",
+    "Your profile has been successfully updated, but the language resources could not be loaded.": "Your profile has been successfully updated, but the language resources could not be loaded.",
     "Unable to update user profile": "ಬಳಕೆದಾರ ಪ್ರೊಫೈಲ್ ನವೀಕರಿಸಲು ಸಾಧ್ಯವಾಗಿಲ್ಲ",
     "Your editable transaction range has been set to All": "ಸಂಪಾದಿಸಬಹುದಾದ ವಹಿವಾಟು ವ್ಯಾಪ್ತಿ 'ಎಲ್ಲಾ' ಎಂದು ಸೆಟ್ ಮಾಡಲಾಗಿದೆ",
     "Unable to update editable transaction range": "ಸಂಪಾದಿಸಬಹುದಾದ ವ್ಯಾಪ್ತಿ ನವೀಕರಿಸಲು ಸಾಧ್ಯವಾಗಿಲ್ಲ",
@@ -3027,6 +3035,13 @@
     "Hide Hidden Transaction Tags": "ಮರೆಮಾಡಿದ ವಹಿವಾಟು ಟ್ಯಾಗ್‌ಗಳನ್ನು ಮರೆಮಾಡಿ",
     "Transaction Templates": "ವಹಿವಾಟು ಟೆಂಪ್ಲೇಟ್‌ಗಳು",
     "Scheduled Transactions": "ಷೆಡ್ಯೂಲ್ ಮಾಡಿದ ವಹಿವಾಟುಗಳು",
+    "List View": "List View",
+    "Calendar View": "Calendar View",
+    "Active": "Active",
+    "Expired": "Expired",
+    "Show Hidden Scheduled Transactions": "Show Hidden Scheduled Transactions",
+    "Hide Hidden Scheduled Transactions": "Hide Hidden Scheduled Transactions",
+    "Unable to retrieve scheduled transaction calendar": "Unable to retrieve scheduled transaction calendar",
     "Template Name": "ಟೆಂಪ್ಲೇಟ್ ಹೆಸರು",
     "No available template": "ಯಾವುದೇ ಟೆಂಪ್ಲೇಟ್ ಲಭ್ಯವಿಲ್ಲ",
     "Once you add templates, you can long-press the Add button on the home page to quickly add a new transaction": "ನೀವು ಟೆಂಪ್ಲೇಟ್‌ಗಳನ್ನು ಸೇರಿಸಿದ ನಂತರ, ಹೋಮ್ ಪುಟದಲ್ಲಿನ Add ಬಟನ್ ಅನ್ನು ದೀರ್ಘವಾಗಿ ಒತ್ತುವುದರಿಂದ ಹೊಸ ವಹಿವಾಟನ್ನು ಶೀಘ್ರವಾಗಿ ಸೇರಿಸಬಹುದು",
