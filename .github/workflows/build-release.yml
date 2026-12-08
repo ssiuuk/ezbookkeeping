@@ -315,6 +315,16 @@ jobs:
       - build-macos-package
       - build-freebsd-package
       - push-linux-docker
+    # GitHub's Mac runners are sometimes too busy to pick up a job, so the release is published without the macOS package
+    # when only the macOS jobs failed; re-running the failed jobs later adds it to the release
+    if: >-
+      ${{ always() &&
+      needs.setup.result == 'success' &&
+      needs.build-linux-docker-and-package-x86.result == 'success' &&
+      needs.build-linux-docker-and-package-arm.result == 'success' &&
+      needs.build-windows-package.result == 'success' &&
+      needs.build-freebsd-package.result == 'success' &&
+      needs.push-linux-docker.result == 'success' }}
     steps:
       - name: Download all packaged files
         uses: actions/download-artifact@v8
