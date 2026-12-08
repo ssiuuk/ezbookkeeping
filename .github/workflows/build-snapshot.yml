@@ -215,7 +215,7 @@ jobs:
       - setup
       - build-macos-backend
       - build-linux-docker-and-package-x86
-    runs-on: macos-latest
+    runs-on: ubuntu-latest  # packaging only copies files and runs tar, so a Mac runner shortage cannot hold up the release
     steps:
       - name: Checkout
         uses: actions/checkout@v6
